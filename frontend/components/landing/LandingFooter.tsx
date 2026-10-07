@@ -174,6 +174,18 @@ export default function LandingFooter() {
                 >
                   Documentation
                 </Link>
+                <Link
+                  href="/story"
+                  style={{
+                    fontFamily: "var(--font-sans)",
+                    fontSize: "0.875rem",
+                    color: "#D6D1C8",
+                    textDecoration: "none",
+                    letterSpacing: "0.01em",
+                  }}
+                >
+                  The Story (film)
+                </Link>
                 {[
                   { label: "Framework", href: "#framework" },
                   { label: "Token Optimization", href: "#tokens" },

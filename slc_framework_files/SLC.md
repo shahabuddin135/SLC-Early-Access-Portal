@@ -2,17 +2,17 @@
 
 > **SLC (Spec Language for Cognition)**
 >
-> A compact, declarative, machine-first spec language designed to make LLMs and humans read, index, and act on project and system specifications with predictable, low-entropy instructions.
+> A compact, declarative spec language for LLMs and humans to read, index, and act on specs with predictable, low-entropy instructions.
 >
-> This document is the canonical guide: syntax, semantics, parsing rules, edge cases, validation rules, and best practices for embedding SLC inside Markdown or using as standalone spec files.
+> Canonical guide: syntax, semantics, parsing, edge cases, validation, best practices — embedded in Markdown or as standalone files.
 >
-> **Companion document**: `slc_universal_structure.md` — defines the project-level folder/file structure and behavioral contract that *uses* SLC syntax. This file (SLC.md) is the **syntax & semantics spec**; the structure doc is the **project behavioral contract**.
+> **Companion**: `slc_universal_structure.md` — the project folder/file structure and behavioral contract that *uses* this syntax. SLC.md is the **language spec**; the other file is the **project contract**.
 
 ---
 
 ## 1. Goals & Rationale
 
-SLC is built to solve real problems LLMs and teams face when using freeform docs:
+Problems SLC solves in freeform docs:
 
 - **Read-order ambiguity** — LLMs guess what to read first.
 - **Weak priorities** — Important vs optional items are not explicit.
@@ -230,28 +230,30 @@ content:
 - Anchors are immutable references for that `hash` and `timestamp`.
 - Parsers must validate content against `hash` when `hash` is present.
 
-**must_read_latest** in `INDEX` tells the runner to fetch service docs via Context7 MCP. Example:
+**must_read_latest** in `INDEX` tells the runner a service/library integration should be checked
+against current docs before implementation. It names the service — it does **not** mandate a
+specific tool. Example:
 
 ```
 must_read_latest:
   - service: "FastAPI"
-    url_hint: "context7://fastapi"
+    hint: "fastapi.tiangolo.com"
   - service: "SQLModel"
-    url_hint: "context7://sqlmodel"
+    hint: "sqlmodel.tiangolo.com"
   - service: "Groq"
-    url_hint: "context7://groq"
+    hint: "console.groq.com/docs"
   - service: "Cloudinary"
-    url_hint: "context7://cloudinary"
+    hint: "cloudinary.com/documentation"
 ```
 
-> **`context7://<lib>` is an MCP resolution _hint_, not a fetchable URL.** Without the Context7 MCP
-> installed, the runner cannot resolve it — it must degrade gracefully (skip the fetch and note it),
-> and never fabricate documentation. `must_read_latest` is a SHOULD, not a MUST.
+**Live-doc resolution order** (runner tries each in turn, degrading gracefully — never fabricates docs):
+1. **An installed MCP doc-resolution server**, if the runtime has one (Context7 or any equivalent).
+2. **The agent's own web search / fetch tool**, if it has one — look up the named service's official docs directly.
+3. **Trained knowledge**, with an explicit "may be stale — verify against current docs" note in the output.
 
-**Context7 MCP Integration Rule** (when the MCP is present):
-- Before implementing any service, framework, or library integration, the runner/LLM **MUST** call the Context7 MCP to resolve the library ID and fetch latest documentation
-- This ensures implementations use current APIs and avoid deprecated patterns
-- Pattern: `mcp_context7_resolve-library-id` → `mcp_context7_get-library-docs`
+`hint` is a resolution aid for whichever mechanism is available (a Context7-style library id, a doc
+URL, a search term) — not a fetchable address itself. `must_read_latest` is a SHOULD, not a MUST:
+a runner with none of the above skips the fetch and says so, rather than blocking or guessing.
 
 ---
 
@@ -480,18 +482,12 @@ This section lists edge cases and SLC behaviour.
 
 ---
 
-## 19. Parsing algorithm (spec for implementers)
+## 19. Parsing algorithm (for validator implementers, not generation)
 
-1. Read file bytes. If Markdown, extract ` ```slc` blocks.
-2. Tokenize by lines. Identify `@block` start tokens.
-3. For each block, parse attributes until `content:` anchor.
-4. Canonicalize `content` (trim trailing spaces, normalize line endings) to calculate `hash`.
-5. Build symbol table: `file.block -> block_meta`.
-6. Validate references; produce diagnostics.
-7. Evaluate `INDEX` read_order, resolve conditional entries.
-8. Load blocks in read_order, streaming when `streamable`.
-9. Evaluate computed blocks, validate constraints.
-10. Emit structured object model for LLM consumption (JSON-LD compatible optional).
+Extract fenced `slc` blocks if Markdown → tokenize by `@block`/`@end` → parse attributes up to
+`content:` → canonicalize content and hash it → build a `file.block` symbol table → validate
+references → resolve `INDEX` `read_order` (conditionals included) → load in that order, streaming
+where `streamable` → evaluate computed blocks and constraints → emit the object model.
 
 ---
 
@@ -528,25 +524,19 @@ This section lists edge cases and SLC behaviour.
 
 ---
 
-## 22. Limitations & unanswered design choices
+## 22. Limitations (intentional — SLC favors determinism over completeness)
 
-SLC defines a conservative, practical system. Unsolved/complex topics:
-
-- **Full transactional merging across distributed authors** — SLC ships post-merge *diagnostics* (the merge-safety codes in §10) and id rules that avoid collisions (content-derived slugs, never counters), but resolution itself stays manual: a human decides which side wins.
-- **Authenticated fetching of `must_read_latest` external docs** — runner integration points depend on environment.
-- **Rich computed language** — SLC limits computing to deterministic, simple ops; complex logic must live in code, not spec.
-- **Automatic embedding/indexing strategy** — SLC is format-level; embedding choices (vectors/hashes) are left to implementers.
-
-These gaps are intentional: SLC favors determinism and predictability.
+Merge resolution across branches stays manual (SLC ships diagnostics and collision-avoiding id
+rules, §10/§18, not automatic conflict resolution). `must_read_latest` fetching depends on what the
+runtime has available (§9). Computed blocks stay deterministic and simple — real logic belongs in
+code. Embedding/indexing strategy is left to implementers; SLC is format-level only.
 
 ---
 
-## 23. Roadmap & next steps
+## 23. Roadmap
 
-- v0.1: This spec — canonical guide and Markdown-embedded SLC.
-- v0.2: Formal grammar (EBNF) and reference parser (Python).
-- v0.3: Transpiler from SLC-in-Markdown to canonical JSON-LD and CI validators.
-- v1.0: Ecosystem tools, editor plugins, and backward-compatible migration guides.
+v0.1 (this spec) → v0.2 formal EBNF grammar + reference parser → v0.3 JSON-LD transpiler + CI
+validators → v1.0 ecosystem tools and editor plugins.
 
 ---
 

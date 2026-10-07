@@ -1,13 +1,12 @@
 # SLC — Universal Project Structure Rule
 
 > **Purpose**
-> This document defines the **universal, project-agnostic SLC structure** that an LLM must follow to initiate, plan, and execute any software project using **Spec‑Driven Development**.
+> The universal, project-agnostic structure an LLM must follow to plan and execute any project with
+> **Spec-Driven Development** — the **root behavioral contract** between humans and LLMs.
 >
-> This file is the **root behavioral contract** between humans and LLMs.
+> If present, obey it strictly; if missing or violated, abort execution.
 >
-> If this file is present, the LLM must **strictly obey it**. If it is missing or violated, execution must abort.
->
-> **Companion document**: `SLC.md` — defines the SLC syntax, semantics, block types, and parsing rules. This file (slc_universal_structure.md) is the **project behavioral contract** that *uses* SLC syntax defined there.
+> **Companion**: `SLC.md` — the syntax, semantics, and block types this file's structure is built from.
 
 ---
 
@@ -720,7 +719,7 @@ while (tasks_remaining):
   3. Load individual task file (warm tier)
   4. Resolve depends_on → load only referenced ARCH/CONTRACT sections (warm tier)
   5. Validate depends_on satisfied
-  6. **Call Context7 MCP for any service/stack docs before implementation**
+  6. **Resolve live docs for any service/stack integration before implementation** (SLC.md §9: an installed MCP doc server if present, else web search/fetch, else trained knowledge with a staleness note)
   7. Execute task content
   8. Mark task.status = done in task_index.md
   9. Continue to next task
@@ -800,11 +799,8 @@ Higher authority always wins.
 
 ## 15. Closing Statement
 
-This document is **the law**.
-
-Any LLM operating in an SLC‑based project must behave as a deterministic executor, not a creative assistant.
-
-Failure to comply invalidates all outputs.
+This document is the law: a deterministic executor, not a creative assistant. Non-compliance
+invalidates all outputs.
 
 ---
 

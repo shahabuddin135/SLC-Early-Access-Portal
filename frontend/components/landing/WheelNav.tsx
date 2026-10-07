@@ -15,6 +15,7 @@ const LINKS = [
   { label: "Compare",    href: "#compare",       num: "04" },
   { label: "Protocol",   href: "#protocol",      num: "05" },
   { label: "Docs",       href: "/docs",          num: "06" },
+  { label: "The Story",  href: "/story",         num: "07" },
 ];
 
 // ── Component ────────────────────────────────────────────────────────────────

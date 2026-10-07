@@ -14,10 +14,6 @@ SLC is a calm, guided terminal. It reads your requirements, asks only what it ge
 doesn't know, and writes a complete, validated **spec tree** — using **your** AI. It writes
 **specs, never application code**. Then you point any agent at those specs and build.
 
-Built on [Ink](https://github.com/vadimdemedes/ink) (React for terminals) — the mission map, every
-prompt, and every report (`doctor`, `estimate`, `db`, `audit`) are real components, not string
-concatenation. **Requires Node ≥22.**
-
 ---
 
 ## 1. Run it
@@ -583,7 +579,6 @@ is worse than a wrong structural one; address findings via `slc feature` or by e
 | `npx slc` installs something weird | Unscoped `slc` is a **different, unrelated package** on npm | Always the full name: `npx @wewiselabs/slc` |
 | `slc is interactive — run it in a real terminal` | Output is piped, or the shell has no TTY (some CI shells, Git Bash via MinTTY) | Use Windows Terminal / PowerShell / a normal terminal; `doctor --json` and `bridge` still work piped |
 | Banner/art looks garbled | Legacy console without unicode | `SLC_ASCII=1 slc` (plain-ASCII art) · `SLC_ANIM=0` disables the intro animation |
-| Install fails / prompts hang oddly on an old Node | SLC's terminal UI runs on Ink, which needs **Node ≥22** | `node --version`; upgrade if older (Node 18 is past its own end-of-life anyway) |
 
 ### During a run
 

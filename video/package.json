@@ -1,0 +1,15 @@
+{
+  "name": "slc-story-video",
+  "private": true,
+  "type": "module",
+  "description": "Renders the SLC story film (frontend /story) to video for Instagram and LinkedIn. See README.md.",
+  "scripts": {
+    "narrate": "python narrate.py",
+    "render": "node render.mjs",
+    "preview": "node render.mjs --preview"
+  },
+  "devDependencies": {
+    "ffmpeg-static": "^5.2.0",
+    "puppeteer-core": "^23.11.1"
+  }
+}

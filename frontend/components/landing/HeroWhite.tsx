@@ -6,6 +6,7 @@ import gsap from "gsap";
 import { LayoutGroup, motion, AnimatePresence } from "motion/react";
 import TextRotate from "@/components/fancy/text/text-rotate";
 import InstallCommand from "@/components/landing/InstallCommand";
+import StoryCard from "@/components/landing/StoryCard";
 
 const ROTATING_WORDS = [
   "inevitable.",
@@ -249,6 +250,11 @@ export default function HeroWhite() {
               >
                 Read the docs &rarr;
               </Link>
+            </div>
+
+            {/* The short film — its own row so the CTA line above never reflows */}
+            <div className="hero-cta" style={{ opacity: 0 }}>
+              <StoryCard />
             </div>
           </div>
 

@@ -75,6 +75,29 @@ function BlockView({ block, lang }: { block: Block; lang: Lang }) {
           {block[lang]}
         </div>
       );
+    case "table":
+      return (
+        <div className="docs-table-wrap">
+          <table className="docs-table">
+            <thead>
+              <tr>
+                {block.head[lang].map((h, i) => (
+                  <th key={i} dir={i > 0 ? "ltr" : undefined}>
+                    {h}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {block.rows[lang].map((row, r) => (
+                <tr key={r}>
+                  {row.map((cell, c) => (c === 0 ? <th key={c} scope="row">{cell}</th> : <td key={c}>{cell}</td>))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      );
   }
 }
 
@@ -372,6 +395,25 @@ export default function DocsPage() {
         .docs-copy.is-copied { color: #0A0A0A; background: ${ORANGE}; border-color: ${ORANGE}; }
         .docs-code pre { margin: 0; padding: 30px 18px 18px; overflow-x: auto; }
         .docs-code code { font-family: var(--font-mono); font-size: 0.8rem; line-height: 1.7; color: #C7D0C2; white-space: pre; }
+
+        .docs-table-wrap {
+          margin: 6px 0 22px; overflow-x: auto;
+          border: 1px solid #1C1C1C; border-radius: 10px; background: #0C0C0C;
+        }
+        .docs-table { width: 100%; border-collapse: collapse; min-width: 520px; }
+        .docs-table th, .docs-table td {
+          text-align: start; vertical-align: top; padding: 12px 16px;
+          border-bottom: 1px solid #181818;
+          font-family: var(--font-display); font-weight: 300; font-size: 0.92rem; line-height: 1.55; color: #C8C4BC;
+        }
+        .docs-table tr:last-child th, .docs-table tr:last-child td { border-bottom: none; }
+        .docs-table thead th {
+          font-family: var(--font-mono); font-weight: 700; font-size: 0.74rem; letter-spacing: 0.06em;
+          color: ${ORANGE_SOFT}; background: rgba(255,69,0,0.05);
+        }
+        .docs-table tbody th { font-weight: 500; color: #F0EBE2; white-space: nowrap; }
+        .docs-ur .docs-table th, .docs-ur .docs-table td { font-family: var(--font-urdu); line-height: 2; font-weight: 400; }
+        .docs-ur .docs-table thead th { font-family: var(--font-mono); }
 
         .docs-foot { padding-top: 40px; display: flex; flex-direction: column; gap: 18px; align-items: flex-start; }
         .docs-foot-line { width: 100%; height: 1px; background: #1A1A1A; }

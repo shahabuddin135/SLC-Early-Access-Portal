@@ -7,8 +7,9 @@
 
 ## ⚡ Quick Start (the terminal)
 
-The fastest way to use SLC is the **Groundwork terminal**. One command turns your `requirement.md`
-into a complete, validated spec tree, using your own AI. It writes **specs, never code**.
+The fastest way to use SLC is the **Groundwork terminal**. One command turns your requirement —
+`requirement.md`, or any other name/format; SLC finds and reads it either way — into a complete,
+validated spec tree, using your own AI. It writes **specs, never code**.
 
 ```bash
 npx @wewiselabs/slc        # or: pnpm dlx @wewiselabs/slc · bunx @wewiselabs/slc
@@ -32,17 +33,29 @@ At the end it prints the exact line to paste into your coding agent to start bui
 
 ## ⚠️ Prerequisites (Required Before Anything Else)
 
-Before you open `SLC.md` or `slc_universal_structure.md`, you must set up the following. SLC will not work properly without these.
+Before you open `SLC.md` or `slc_universal_structure.md`, set up the following. Item 1 is optional
+(SLC degrades gracefully without it); the rest SLC won't work properly without.
 
 ---
 
-### 1. Context7 MCP or Web Search Feature
+### 1. A way to fetch live docs (optional, but recommended)
 
-SLC has a built-in rule that fetches the **latest documentation** for every library used in your project (FastAPI, Next.js, SQLModel, etc.) using Context7. Without Context7, the LLM will hallucinate outdated APIs.
+`SPEC.md` carries a `must_read_latest` block naming the services/libraries in your stack (FastAPI,
+Next.js, SQLModel, …). Before implementing an integration, the agent should check current docs for
+it instead of relying purely on training data — training data goes stale; APIs don't wait for it.
 
-**Install Context7 MCP** in your editor (VS Code / Cursor / Windsurf):
+**Nothing specific is required.** Use whichever of these your agent already has, in this order of
+preference:
 
-Add to your MCP config (`mcp.json` or equivalent):
+1. **An MCP doc-resolution server**, if your editor has one installed (Context7 is one option, not
+   the only one — any equivalent MCP that resolves library docs works the same way).
+2. **Your agent's own web search / fetch tool** — most coding agents (Claude Code, Copilot, Cursor)
+   already have one. Nothing to install.
+3. **Trained knowledge**, with the agent noting "may be stale, verify manually" — the safe fallback
+   when neither of the above is available.
+
+If you want an MCP doc server anyway, Context7 is a common choice — add it to your editor's MCP
+config (`mcp.json` or equivalent):
 
 ```json
 {
@@ -55,9 +68,9 @@ Add to your MCP config (`mcp.json` or equivalent):
 }
 ```
 
-Verify it's active — you should see `context7` listed in your MCP tools panel before proceeding. If you fail to set up the MCP server, you can use the IDE's native Web Search Tool with each prompt as a last resort — but this is manual and error-prone.
-
-**Why this matters**: `SPEC.md` has a `must_read_latest` block that instructs the LLM to pull live docs via Context7 for every service in your stack. If Context7 is missing, that block is silently skipped and the LLM falls back to its training data — which may be months out of date.
+**Why this matters, either way**: `must_read_latest` is a SHOULD, not a MUST (SLC.md §9) — an agent
+with none of the above skips the fetch and says so in its output, rather than blocking or silently
+guessing. You lose some freshness, not correctness.
 
 ---
 
@@ -302,8 +315,8 @@ Rules:
 ### What Good Spec Output Looks Like
 
 - Every file has `@block` / `@end` SLC syntax
-- `SPEC.md` has a `must_read_latest` block listing all services with Context7 URL hints
-- `MEMORY.md` has numbered decisions (D1, D2...) with rationale, dates, and `{ROLE}` placeholders — never real names
+- `SPEC.md` has a `must_read_latest` block listing all services with resolution hints
+- `MEMORY.md` has slug-id decisions (`dec-auth-jwt-over-sessions`, never sequential `D1`, `D2`) with rationale, dates, and `{ROLE}` placeholders — never real names. Sequential numbers collide when parallel branches each allocate "the next one"; content-derived slugs don't.
 - `SECURITY.md` has a `## REDACTION RULES` section
 - **If split mode used**: `arch_index.md`, `contract_index.md`, and `plan_index.md` are present. Each has a clean one-line summary per module/domain/phase.
 - **Each arch/{module}.md**: has `data_model` with typed fields, `flows`, and `boundaries`
@@ -327,7 +340,7 @@ Read SPEC.md first. It is the entry point for this project.
 
 Follow the read_order in SPEC.md exactly — do not skip any file.
 
-Use Context7 to fetch the latest documentation for every service listed in must_read_latest.
+Resolve live docs for every service listed in must_read_latest (an installed MCP doc server if you have one, else your own web search/fetch tool, else say the docs may be stale).
 
 Load all HOT tier index files once:
 - task_index.md
@@ -341,7 +354,7 @@ Before executing the task:
 2. Resolve depends_on — load only the specific arch/ and contract/ section files referenced
 3. Do not load all arch or contract sections — only the ones in depends_on
 4. Validate all dependencies are satisfied
-5. Call Context7 for any library docs needed
+5. Resolve live docs for any library needed (MCP doc server, else web search, else note staleness)
 6. Execute
 7. Update task_index.md status to done
 ```
@@ -450,13 +463,13 @@ Reference SECURITY.md and CONSTRAINTS.md to ensure the fix doesn't violate any r
 ### Bug That Reveals a Wrong Decision (spec change needed)
 
 ```
-Task [X] was completed but we discovered that [decision D3] in MEMORY.md is wrong because:
+Task [X] was completed but we discovered that [decision dec-<slug>] in MEMORY.md is wrong because:
 [explain why]
 
 The correct approach is: [explain the fix]
 
 1. Fix the code for task [X]
-2. Update MEMORY.md — amend decision D3 with the corrected decision and add a note explaining what changed and why
+2. Update MEMORY.md — amend decision dec-<slug> with the corrected decision and add a note explaining what changed and why
 3. Check if ARCH.md or CONTRACT.md (or their split sections) need to be updated as a result
 4. If the architecture changed, update the relevant arch/{module}.md and arch_index.md summary
 ```
@@ -470,13 +483,13 @@ The correct approach is: [explain the fix]
 │                       SLC WORKFLOW                              │
 │                                                                 │
 │  PREREQUISITES                                                  │
-│  ├── Context7 MCP installed and active                          │
+│  ├── (optional) MCP doc server / web search for live docs       │
 │  ├── Consistent LLM model chosen (don't switch)                 │
 │  ├── SLC.md + slc_universal_structure.md in root                │
 │  └── .slc_secrets in .gitignore (for sensitive values)          │
 │                                                                 │
 │  PHASE 1: SPEC GENERATION                                       │
-│  ├── Write detailed requirement.md                              │
+│  ├── Write a detailed requirement (any filename/format)         │
 │  ├── Backend prompt: read 3 files → generate backend specs      │
 │  │     Auto-split ARCH/CONTRACT/PLAN if >4KB or 3+ domains      │
 │  ├── Frontend prompt: read 3 files + backend CONTRACT           │
@@ -505,8 +518,8 @@ The correct approach is: [explain the fix]
 
 | Mistake | Consequence | Fix |
 |---------|------------|-----|
-| Skipping Context7 setup | Hallucinated API signatures | Install MCP before starting |
-| Thin `requirement.md` | Specs full of guesses | Rewrite requirements in detail, regenerate specs |
+| No live-doc resolution available at all | Hallucinated API signatures | Use an MCP doc server or your agent's web search — either works, see §1 |
+| Thin requirement (any filename) | Specs full of guesses | Add the missing essentials, regenerate specs |
 | Switching LLM mid-project | Conflicting interpretations | Pick one model, stick to it |
 | Not starting sessions with `SPEC.md` | LLM ignores constraints and security rules | Always prompt "Read SPEC.md first" |
 | Asking for features without updating `requirement.md` | Undocumented scope creep | Update `requirement.md` → then extend spec |

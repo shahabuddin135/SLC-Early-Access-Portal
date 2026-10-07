@@ -1,0 +1,52 @@
+{
+  "_comment": "Every spoken line of the SLC story, by scene. `text` is the subtitle; `say` (optional) is what the narrator voice reads when it should differ. video/narrate.py voices these with Kokoro; edit here, then re-run it.",
+  "open": [
+    { "who": "dev", "text": "Okay. New idea: classroom portals. Assignments, XP, badges, a leaderboard.", "say": "Okay. New idea. Classroom portals. Assignments, X P, badges, a leaderboard." },
+    { "who": "claude", "text": "Love it. Where's the spec?" },
+    { "who": "dev", "text": "…It's in my head.", "say": "It's... in my head." },
+    { "who": "claude", "text": "Then tomorrow I'll be guessing — and you'll be re-explaining.", "say": "Then tomorrow, I'll be guessing. And you'll be re-explaining." }
+  ],
+  "drift": [
+    { "who": "claude", "text": "Every session, I wake up with no memory. You paste context. I fill the gaps with guesses." },
+    { "who": "dev", "text": "And by week three, the code has drifted from what I actually wanted." },
+    { "who": "claude", "text": "Vibes don't scale. Specs do." }
+  ],
+  "command": [
+    { "who": "dev", "text": "So I built a language for writing it all down. SLC — Spec Language for Cognition.", "say": "So I built a language for writing it all down. S L C. Spec Language for Cognition." },
+    { "who": "claude", "text": "One command. It runs on the AI you already have — no extra API key. Specs, never code.", "say": "One command. It runs on the AI you already have. No extra API key. Specs, never code." },
+    { "who": "dev", "text": "Claude Code, Copilot, any API key — even a model running on my own laptop.", "say": "Claude Code, Copilot, any API key. Even a model running on my own laptop." }
+  ],
+  "scrutiny": [
+    { "who": "claude", "text": "Before a single spec exists, it reviews your idea the way a principal engineer would." },
+    { "who": "dev", "text": "It caught an admin panel I'd left wide open — before one line of code was written.", "say": "It caught an admin panel I'd left wide open. Before one line of code was written." },
+    { "who": "claude", "text": "And it reviews, it doesn't rewrite. A solid brief stays exactly as you wrote it." }
+  ],
+  "mission": [
+    { "who": "dev", "text": "Backend first. Then it stops, and waits for my review." },
+    { "who": "claude", "text": "The frontend is derived from the backend's contract. Nobody invents endpoints." },
+    { "who": "dev", "text": "Ctrl+C at 3 AM? The next run picks up exactly where I left off.", "say": "Control C at three A M? The next run picks up exactly where I left off." }
+  ],
+  "tree": [
+    { "who": "claude", "text": "Now I don't guess. I read SPEC.md, follow the read order, and execute one task at a time.", "say": "Now I don't guess. I read spec dot M D, follow the read order, and execute one task at a time." },
+    { "who": "dev", "text": "And slc doctor guards the tree — in CI, after every merge.", "say": "And S L C doctor guards the tree. In C I, after every merge." }
+  ],
+  "toolbelt": [
+    { "who": "claude", "text": "And after day one? Add a feature without regenerating. Audit the risk. Read the data model." },
+    { "who": "dev", "text": "My agent can even drive it headless. No terminal required." }
+  ],
+  "built": [
+    { "who": "dev", "text": "Then I put it to work. For real." },
+    { "who": "claude", "text": "Wise Manager: AI project management. 291 tasks across 46 phases — every one a spec first.", "say": "Wise Manager. AI project management. Two hundred ninety-one tasks, across forty-six phases. Every one a spec first." },
+    { "who": "dev", "text": "Wise Classrooms: 116 tasks, every one done, in nine weeks.", "say": "Wise Classrooms. A hundred and sixteen tasks. Every one done, in nine weeks." },
+    { "who": "claude", "text": "And this website? Its very first commit was its spec." }
+  ],
+  "maker": [
+    { "who": "claude", "text": "So who builds an entire language just to win an argument with an AI?", "say": "So who builds an entire language, just to win an argument with an AI?" },
+    { "who": "dev", "text": "That'd be me. I'm Shahabuddin — a full-stack engineer from Karachi. I build tools, then I build with them.", "say": "That'd be me. I'm Shahabuddin, a full-stack engineer from Karachi. I build tools, then I build with them." },
+    { "who": "claude", "text": "And ships them. Mostly before sunrise." }
+  ],
+  "cta": [
+    { "who": "claude", "text": "Your idea. Your AI. Write it down once." },
+    { "who": "dev", "text": "Then build it like you meant it." }
+  ]
+}

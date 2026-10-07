@@ -14,7 +14,8 @@ export type Block =
   | { t: "ul"; en: string[]; ur: string[] }
   | { t: "ol"; en: string[]; ur: string[] }
   | { t: "code"; lang?: string; code: string }
-  | { t: "callout"; tone: "tip" | "warn" | "info"; en: string; ur: string };
+  | { t: "callout"; tone: "tip" | "warn" | "info"; en: string; ur: string }
+  | { t: "table"; head: { en: string[]; ur: string[] }; rows: { en: string[][]; ur: string[][] } };
 
 export interface DocSection {
   id: string;
@@ -121,13 +122,8 @@ export const CLI_SECTIONS: DocSection[] = [
       },
       {
         t: "p",
-        en: "It's built on Ink (React for terminals), so the mission map, every prompt, and every report — doctor, estimate, db, audit — are real components rather than concatenated strings.",
-        ur: "یہ Ink (ٹرمینل کے لیے React) پر بنا ہے، اس لیے mission map، ہر prompt اور ہر report — doctor، estimate، db، audit — اصلی components ہیں، جوڑی ہوئی سطریں نہیں۔",
-      },
-      {
-        t: "p",
-        en: "Prefer to work by hand, with no CLI at all? Switch to the Manual · Classic edition using the toggle above — it documents the original file-based workflow.",
-        ur: "بغیر CLI کے، ہاتھ سے کام کرنا پسند کرتے ہیں؟ اوپر موجود ٹوگل سے Manual · Classic ایڈیشن پر جائیں — وہاں اصل فائل والا طریقہ درج ہے۔",
+        en: "Prefer to work by hand, with no CLI at all? Switch to the Manual · Classic edition using the toggle above — it documents the original file-based workflow. The format doesn't depend on the tool, and even then npx @wewiselabs/slc doctor still validates the result: no key, no config, no terminal needed.",
+        ur: "بغیر CLI کے، ہاتھ سے کام کرنا پسند کرتے ہیں؟ اوپر موجود ٹوگل سے Manual · Classic ایڈیشن پر جائیں — وہاں اصل فائل والا طریقہ درج ہے۔ فارمیٹ اس ٹول کا محتاج نہیں، اور تب بھی npx @wewiselabs/slc doctor نتیجے کی تصدیق کر دیتا ہے: نہ key، نہ config، نہ ٹرمینل۔",
       },
     ],
   },
@@ -155,12 +151,6 @@ export const CLI_SECTIONS: DocSection[] = [
         tone: "warn",
         en: "With npx, always use the full scoped name. npx slc (unscoped) is a different, unrelated package on npm.",
         ur: "npx کے ساتھ ہمیشہ پورا scoped نام لکھیں۔ npx slc (بغیر scope کے) npm پر ایک الگ، غیر متعلق پیکج ہے۔",
-      },
-      {
-        t: "callout",
-        tone: "warn",
-        en: "Requires Node 22 or newer — that's what the Ink terminal UI needs. If the install fails or the prompts behave oddly, check node --version first (Node 18 is past its own end-of-life anyway).",
-        ur: "Node 22 یا اس سے نیا درکار ہے — Ink والے ٹرمینل UI کی یہی شرط ہے۔ انسٹال ناکام ہو یا prompts عجیب چلیں تو پہلے node --version دیکھیں (ویسے بھی Node 18 اپنی مدت پوری کر چکا ہے)۔",
       },
       {
         t: "callout",
@@ -268,6 +258,29 @@ export const CLI_SECTIONS: DocSection[] = [
         tone: "info",
         en: "No requirement file at all? Type the idea straight into the terminal and scrutiny reviews it and drafts the file for you — or pick “Point me at a file” from the same menu and give it a path to anything, anywhere on disk.",
         ur: "کوئی requirement فائل سرے سے موجود نہیں؟ خیال سیدھا ٹرمینل میں لکھ دیں — scrutiny اس کا جائزہ لے کر فائل خود تیار کر دیتی ہے — یا اسی مینو سے ”Point me at a file“ چن کر ڈسک پر کہیں بھی موجود کسی فائل کا راستہ دے دیں۔",
+      },
+      { t: "h3", en: "Companion files — schemas, API specs, data", ur: "ساتھی فائلیں — schemas، API specs، ڈیٹا" },
+      {
+        t: "p",
+        en: "A brief that says “the authoritative data model is `schema.sql`” is naming a file it expects to be read. SLC honors that: any file your requirement names in backticks, or lists under a front-matter attachments: key, is found and sent alongside the brief, marked authoritative — so the specs derive from the real column names, not from a prose paraphrase of them. No new syntax; it's what people already write.",
+        ur: "جو brief یہ کہے کہ ”اصل ڈیٹا ماڈل `schema.sql` ہے“، وہ ایک ایسی فائل کا نام لے رہی ہے جسے پڑھا جانا چاہیے۔ SLC اس بات کا لحاظ رکھتا ہے: آپ کی requirement جس فائل کا نام backticks میں لے، یا front-matter کی attachments: فہرست میں درج کرے، وہ ڈھونڈ کر brief کے ساتھ بھیجی جاتی ہے اور اسے مستند (authoritative) قرار دیا جاتا ہے — تاکہ specs اصلی column ناموں سے بنیں، عبارت میں لکھے خلاصے سے نہیں۔ کوئی نیا syntax نہیں؛ یہ وہی ہے جو لوگ پہلے سے لکھتے ہیں۔",
+      },
+      {
+        t: "code",
+        lang: "markdown",
+        code: `---
+attachments:
+  - db/schema.sql
+  - api/openapi.yaml
+---
+## Data
+The authoritative data model is \`db/schema.sql\` (25 tables).`,
+      },
+      {
+        t: "callout",
+        tone: "info",
+        en: "Up to 6 files ride along (about 40K characters each; longer ones are truncated and labelled). Schemas, API specs, config, data and source files qualify. Anything secret-shaped (.env, *.pem, *.key, “credential”), images, files outside the project, and SLC's own output (spec/, .slc/) are skipped — and a passing mention of a file that isn't on disk never fails the run.",
+        ur: "زیادہ سے زیادہ 6 فائلیں ساتھ جاتی ہیں (ہر ایک تقریباً 40 ہزار حروف تک؛ لمبی فائلیں کاٹ کر نشان زد کر دی جاتی ہیں)۔ schemas، API specs، config، ڈیٹا اور سورس فائلیں اس میں آتی ہیں۔ secrets جیسی کوئی بھی چیز (.env، *.pem، *.key، ”credential“)، تصاویر، پروجیکٹ سے باہر کی فائلیں، اور SLC کا اپنا output (spec/، .slc/) چھوڑ دیے جاتے ہیں — اور کسی ایسی فائل کا سرسری ذکر جو ڈسک پر موجود ہی نہ ہو، run کو کبھی ناکام نہیں کرتا۔",
       },
       {
         t: "callout",
@@ -402,6 +415,12 @@ export const CLI_SECTIONS: DocSection[] = [
         en: "Want it to look like YOUR brand? Drop reference material in an inspo/ folder before the design-taste step: up to 4 images (screenshots, a logo, a moodboard — ≤3MB each), brand/design files (.css, tokens.json, tailwind.config.js — their colors/fonts/radii are treated as law), or links. In API mode images are attached to the model's vision call; in bridge mode your agent is told to open and study the files. Whatever got picked up is printed before the demo renders, and the locked design.json records which references shaped the look.",
         ur: "چاہتے ہیں کہ سب کچھ آپ کے اپنے برانڈ جیسا لگے؟ design-taste مرحلے سے پہلے حوالہ جاتی مواد ایک inspo/ فولڈر میں رکھ دیں: زیادہ سے زیادہ 4 تصاویر (اسکرین شاٹس، لوگو، موڈ بورڈ — ہر ایک ≤3MB)، برانڈ/ڈیزائن فائلیں (.css، tokens.json، tailwind.config.js — ان کے رنگ/فونٹ/radii قانون سمجھے جاتے ہیں)، یا لنکس۔ API mode میں تصاویر ماڈل کی vision کال سے جڑتی ہیں؛ bridge mode میں آپ کے agent سے کہا جاتا ہے کہ فائلیں کھول کر غور سے دیکھے۔ جو کچھ اٹھایا گیا وہ demo بننے سے پہلے دکھا دیا جاتا ہے، اور لاک شدہ design.json درج رکھتی ہے کہ کن حوالوں نے شکل بنائی۔",
       },
+      {
+        t: "callout",
+        tone: "tip",
+        en: "The taste demo opens in your browser. Working over SSH, or just don't want a tab popping up? Run slc --no-open — the path to .slc/preview/demo.html is printed either way.",
+        ur: "taste demo آپ کے براؤزر میں کھلتا ہے۔ SSH پر کام کر رہے ہیں، یا بس نہیں چاہتے کہ کوئی ٹیب کھلے؟ slc --no-open چلائیں — .slc/preview/demo.html کا راستہ ہر صورت میں چھپ جاتا ہے۔",
+      },
       { t: "h3", en: "Pause, resume, crash — all safe", ur: "رکیں، دوبارہ شروع کریں، crash — سب محفوظ" },
       {
         t: "ul",
@@ -452,6 +471,13 @@ export const CLI_SECTIONS: DocSection[] = [
         t: "p",
         en: "From there your agent self-drives the SLC execution loop: read SPEC.md → task_index → execute → update status. SLC decides what to build and in what order; your agent writes the code. One task per conversation works best.",
         ur: "اس کے بعد آپ کا agent خود SLC execution loop چلاتا ہے: SPEC.md پڑھو ← task_index ← عمل کرو ← status اپ ڈیٹ کرو۔ کیا بنانا ہے اور کس ترتیب سے، یہ SLC طے کرتا ہے؛ کوڈ آپ کا agent لکھتا ہے۔ ایک گفتگو میں ایک task بہترین رہتا ہے۔",
+      },
+      { t: "h3", en: "Make every agent load the specs — slc bridge", ur: "ہر agent کو specs پڑھوائیں — slc bridge" },
+      { t: "code", lang: "bash", code: "slc bridge" },
+      {
+        t: "p",
+        en: "Writes AGENTS.md and CLAUDE.md pointing at spec/SPEC.md and its read order, so any agent that opens the repo starts from the specs on its own — then prints the kickoff line again. An AGENTS.md or CLAUDE.md that isn't an SLC stub is kept, never overwritten. It needs no terminal, so your agent can run it too.",
+        ur: "یہ AGENTS.md اور CLAUDE.md لکھتا ہے جو spec/SPEC.md اور اس کے read order کی طرف اشارہ کرتی ہیں، تاکہ repo کھولنے والا ہر agent خودبخود specs سے آغاز کرے — اور پھر kickoff لائن دوبارہ دکھا دیتا ہے۔ جو AGENTS.md یا CLAUDE.md پہلے سے موجود ہو اور SLC کی بنائی ہوئی نہ ہو، وہ رکھی جاتی ہے، کبھی overwrite نہیں ہوتی۔ اسے ٹرمینل کی ضرورت نہیں، اس لیے آپ کا agent بھی اسے چلا سکتا ہے۔",
       },
     ],
   },
@@ -524,11 +550,50 @@ export const CLI_SECTIONS: DocSection[] = [
         en: "audit is read-only — a report, not an auto-fix — because a wrong security “fix” is worse than a wrong structural one. Address the findings with slc feature or by editing the specs yourself.",
         ur: "audit صرف پڑھتا ہے — یہ رپورٹ ہے، خودکار مرمت نہیں — کیونکہ غلط سیکیورٹی ”مرمت“ غلط ساختی مرمت سے زیادہ نقصان دہ ہے۔ نتائج پر slc feature سے یا خود specs میں ترمیم کر کے عمل کریں۔",
       },
+      {
+        t: "callout",
+        tone: "tip",
+        en: "Run it, fix what it finds, then run it again — a fix can introduce a finding of its own. Because it's meant to be run over and over, audit silently reuses the AI you already configured; slc audit --reconfigure asks again.",
+        ur: "اسے چلائیں، جو ملے اسے ٹھیک کریں، پھر دوبارہ چلائیں — کوئی مرمت خود ایک نیا مسئلہ پیدا کر سکتی ہے۔ چونکہ یہ بار بار چلانے کے لیے ہے، audit خاموشی سے وہی AI استعمال کرتا ہے جو آپ پہلے سیٹ کر چکے ہیں؛ slc audit --reconfigure دوبارہ پوچھ لیتا ہے۔",
+      },
+    ],
+  },
+  {
+    id: "agent",
+    num: "08",
+    title: { en: "Driving SLC from an agent", ur: "agent کے ذریعے SLC چلانا" },
+    blocks: [
+      {
+        t: "p",
+        en: "The guided flow draws interactive prompts, so it needs a real terminal — which an agent's shell usually isn't. slc doctor, slc db and slc bridge work anywhere. And the two commands you run repeatedly, audit and feature, have a headless file-in / file-out pair that needs no terminal at all:",
+        ur: "رہنمائی والا flow انٹرایکٹو prompts دکھاتا ہے، اس لیے اسے اصل ٹرمینل چاہیے — جو عموماً agent کی shell نہیں ہوتی۔ slc doctor، slc db اور slc bridge ہر جگہ چلتے ہیں۔ اور وہ دو کمانڈز جو بار بار چلتی ہیں، یعنی audit اور feature، ان کا ایک headless جوڑا ہے — فائل اندر، فائل باہر — جسے ٹرمینل کی بالکل ضرورت نہیں:",
+      },
+      {
+        t: "code",
+        lang: "bash",
+        code: `slc audit --emit                 # writes .slc/run/audit.prompt.md, exits 0
+# …the agent follows that file and saves .slc/run/audit.output.json…
+slc audit --consume              # prints findings; exit 1 if any are blocking
+
+slc feature "<desc>" --emit
+slc feature --consume --yes      # --yes is required before anything is written`,
+      },
+      {
+        t: "p",
+        en: "These use the same paths as an interactive bridge run, so you can start headless and finish in a terminal — or the reverse.",
+        ur: "یہ وہی راستے استعمال کرتے ہیں جو انٹرایکٹو bridge run کرتا ہے، اس لیے آپ headless شروع کر کے ٹرمینل میں ختم کر سکتے ہیں — یا اس کا الٹ۔",
+      },
+      {
+        t: "callout",
+        tone: "info",
+        en: "If slc tells your agent it “needs a real terminal for this command”, there are two ways forward: the person runs slc in their own terminal and the agent answers the bridge prompt files from there, or the agent uses the headless pair above.",
+        ur: "اگر slc آپ کے agent سے کہے کہ ”اس کمانڈ کے لیے اصل ٹرمینل چاہیے“، تو آگے بڑھنے کے دو راستے ہیں: انسان اپنے ٹرمینل میں slc چلائے اور agent وہیں سے bridge کی prompt فائلوں کا جواب دے، یا agent اوپر دیا گیا headless جوڑا استعمال کرے۔",
+      },
     ],
   },
   {
     id: "commands",
-    num: "08",
+    num: "09",
     title: { en: "Commands", ur: "کمانڈز" },
     blocks: [
       {
@@ -545,6 +610,12 @@ export const CLI_SECTIONS: DocSection[] = [
       { t: "code", lang: "bash", code: "npx @wewiselabs/slc --file docs/product-brief.md" },
       {
         t: "p",
+        en: "The same guided run, but never launch a browser for the design-taste demo:",
+        ur: "وہی رہنمائی والا run، مگر design-taste demo کے لیے کبھی براؤزر نہیں کھلتا:",
+      },
+      { t: "code", lang: "bash", code: "npx @wewiselabs/slc --no-open" },
+      {
+        t: "p",
         en: "For a project that already has a spec tree (section 07 covers each of these in full):",
         ur: "ایسے پروجیکٹ کے لیے جس کا spec tree پہلے سے موجود ہو (سیکشن 07 میں ہر ایک کی تفصیل ہے):",
       },
@@ -554,7 +625,8 @@ export const CLI_SECTIONS: DocSection[] = [
         code: `slc feature "<description>"   # add one feature — new phase, nothing renumbered
 slc estimate                  # token report: measured + derived + estimated
 slc db                        # entities, fields, inferred relationships (no LLM call)
-slc audit                     # security/architecture review of the specs — report only`,
+slc audit                     # security/architecture review of the specs — report only
+slc audit --reconfigure       # same, but re-pick which AI audit uses`,
       },
       {
         t: "p",
@@ -564,10 +636,33 @@ slc audit                     # security/architecture review of the specs — re
       { t: "code", lang: "bash", code: "npx @wewiselabs/slc doctor" },
       {
         t: "p",
+        en: "Recompute derived counters (total_tasks) from the task list, then validate. It only touches numbers whose right value isn't a judgement call — the task list is the count:",
+        ur: "task list سے اخذ شدہ شمار (total_tasks) دوبارہ گنیں، پھر جانچ کریں۔ یہ صرف وہ اعداد بدلتا ہے جن کی درست قیمت رائے کا معاملہ نہیں — task list ہی اصل گنتی ہے:",
+      },
+      { t: "code", lang: "bash", code: "npx @wewiselabs/slc doctor --fix" },
+      {
+        t: "p",
         en: "The same check as machine-readable JSON — headless, CI-friendly. Drop this line into your workflow to guard the spec tree:",
         ur: "وہی جانچ مشین کے پڑھنے لائق JSON میں — بغیر ٹرمینل، CI کے لیے۔ spec tree کی حفاظت کے لیے یہ لائن اپنے workflow میں ڈال دیں:",
       },
       { t: "code", lang: "yaml", code: "- run: npx @wewiselabs/slc doctor --json" },
+      {
+        t: "p",
+        en: "Write AGENTS.md + CLAUDE.md so any agent that opens the repo auto-loads SPEC.md and its read order (section 06):",
+        ur: "AGENTS.md اور CLAUDE.md لکھیں تاکہ repo کھولنے والا ہر agent خودبخود SPEC.md اور اس کا read order پڑھے (سیکشن 06):",
+      },
+      { t: "code", lang: "bash", code: "npx @wewiselabs/slc bridge" },
+      {
+        t: "p",
+        en: "The headless pairs an agent can run without a terminal (section 08):",
+        ur: "وہ headless جوڑے جو agent بغیر ٹرمینل کے چلا سکتا ہے (سیکشن 08):",
+      },
+      {
+        t: "code",
+        lang: "bash",
+        code: `slc audit --emit      →  slc audit --consume
+slc feature "<desc>" --emit  →  slc feature --consume --yes`,
+      },
       {
         t: "p",
         en: "Help and version:",
@@ -577,14 +672,14 @@ slc audit                     # security/architecture review of the specs — re
       {
         t: "callout",
         tone: "tip",
-        en: "Banner looks garbled on a legacy console? SLC_ASCII=1 slc renders plain-ASCII art, and SLC_ANIM=0 disables the intro animation. slc itself needs a real terminal; doctor --json runs headless.",
-        ur: "پرانے کنسول پر banner بگڑا نظر آئے؟ SLC_ASCII=1 slc سادہ ASCII آرٹ دکھاتا ہے، اور SLC_ANIM=0 ابتدائی اینیمیشن بند کر دیتا ہے۔ slc کو اصل ٹرمینل چاہیے؛ doctor --json بغیر ٹرمینل بھی چلتا ہے۔",
+        en: "Banner looks garbled on a legacy console? SLC_ASCII=1 slc renders plain-ASCII art, and SLC_ANIM=0 disables the intro animation. The guided flow, feature, estimate and audit need a real terminal; doctor, db and bridge run anywhere, and audit / feature have the headless pair above.",
+        ur: "پرانے کنسول پر banner بگڑا نظر آئے؟ SLC_ASCII=1 slc سادہ ASCII آرٹ دکھاتا ہے، اور SLC_ANIM=0 ابتدائی اینیمیشن بند کر دیتا ہے۔ رہنمائی والا flow، feature، estimate اور audit کو اصل ٹرمینل چاہیے؛ doctor، db اور bridge ہر جگہ چلتے ہیں، اور audit / feature کے لیے اوپر والا headless جوڑا موجود ہے۔",
       },
     ],
   },
   {
     id: "teams",
-    num: "09",
+    num: "10",
     title: { en: "Teams & CI", ur: "ٹیمیں اور CI" },
     blocks: [
       {
@@ -608,14 +703,14 @@ slc audit                     # security/architecture review of the specs — re
       {
         t: "callout",
         tone: "info",
-        en: "Two branches disagree on a task's status? Take the more advanced one: done beats in-progress beats todo. Counters like total_tasks are derived — the task list is the truth, and doctor tells you when a count went stale.",
-        ur: "دو branches کسی task کے status پر متفق نہیں؟ زیادہ آگے والا لیں: done، in-progress سے جیتتا ہے اور in-progress، todo سے۔ total_tasks جیسے شمار اخذ شدہ ہیں — سچ task list ہے، اور شمار پرانا ہو جائے تو doctor بتا دیتا ہے۔",
+        en: "Two branches disagree on a task's status? Take the more advanced one: done beats in-progress beats todo. Counters like total_tasks are derived — the task list is the truth. doctor tells you when a count went stale, and slc doctor --fix recomputes it.",
+        ur: "دو branches کسی task کے status پر متفق نہیں؟ زیادہ آگے والا لیں: done، in-progress سے جیتتا ہے اور in-progress، todo سے۔ total_tasks جیسے شمار اخذ شدہ ہیں — سچ task list ہے۔ شمار پرانا ہو جائے تو doctor بتا دیتا ہے، اور slc doctor --fix اسے دوبارہ گن دیتا ہے۔",
       },
     ],
   },
   {
     id: "dodont",
-    num: "10",
+    num: "11",
     title: { en: "Do & don't", ur: "کریں اور نہ کریں" },
     blocks: [
       { t: "h3", en: "Do", ur: "کریں" },
@@ -628,7 +723,9 @@ slc audit                     # security/architecture review of the specs — re
           "Run slc doctor in CI and after every merge so broken specs never land.",
           "Use slc feature to add to a built project — it lands in a new phase and leaves the frozen files alone.",
           "When the scope itself changes (non-goals, constraints, security), update the requirement first and regenerate — that's bigger than a feature.",
-          "Run slc audit once the specs are locked — doctor proves they're valid SLC, audit reads them for actual risk.",
+          "Run slc audit once the specs are locked — doctor proves they're valid SLC, audit reads them for actual risk. Fix, then run it again.",
+          "Run slc bridge once, so every agent that opens the repo starts from SPEC.md on its own.",
+          "Name your schema or API spec in backticks in the requirement — SLC sends the real file, so specs use the real column names.",
         ],
         ur: [
           "اپنی requirement ایسے لکھیں جیسے junior developer کو سمجھا رہے ہوں — واضح فیچرز، stack، non-goals۔ نام کوئی بھی ہو، ساخت کوئی بھی؛ اصل چیز مواد ہے۔",
@@ -637,7 +734,9 @@ slc audit                     # security/architecture review of the specs — re
           "CI میں اور ہر merge کے بعد slc doctor چلائیں تاکہ خراب specs کبھی نہ پہنچیں۔",
           "بنے ہوئے پروجیکٹ میں اضافے کے لیے slc feature استعمال کریں — یہ نئے phase میں آتا ہے اور منجمد فائلوں کو نہیں چھیڑتا۔",
           "جب دائرہ کار خود بدلے (non-goals، پابندیاں، سیکیورٹی) تو پہلے requirement بدلیں اور دوبارہ generate کریں — یہ ایک feature سے بڑی بات ہے۔",
-          "specs لاک ہو جائیں تو ایک بار slc audit چلائیں — doctor بتاتا ہے کہ یہ درست SLC ہیں، audit انہیں اصل خطرے کے لیے پڑھتا ہے۔",
+          "specs لاک ہو جائیں تو slc audit چلائیں — doctor بتاتا ہے کہ یہ درست SLC ہیں، audit انہیں اصل خطرے کے لیے پڑھتا ہے۔ ٹھیک کریں، پھر دوبارہ چلائیں۔",
+          "ایک بار slc bridge چلا لیں، تاکہ repo کھولنے والا ہر agent خودبخود SPEC.md سے آغاز کرے۔",
+          "اپنی schema یا API spec کا نام requirement میں backticks کے اندر لکھیں — SLC اصل فائل بھیجتا ہے، اس لیے specs اصلی column نام استعمال کرتی ہیں۔",
         ],
       },
       { t: "h3", en: "Don't", ur: "نہ کریں" },
@@ -666,7 +765,7 @@ slc audit                     # security/architecture review of the specs — re
   },
   {
     id: "troubleshoot",
-    num: "11",
+    num: "12",
     title: { en: "Troubleshooting", ur: "مسائل کا حل" },
     blocks: [
       { t: "h3", en: "Installing / running", ur: "انسٹال / چلانا" },
@@ -677,49 +776,101 @@ slc audit                     # security/architecture review of the specs — re
           "Still unrecognized after the -g install — npm's global bin folder isn't on PATH. Run npm config get prefix, add that folder (Windows) or its bin/ (macOS/Linux) to PATH, open a new terminal.",
           "PowerShell: “slc.ps1 cannot be loaded because running scripts is disabled” — run slc.cmd instead, or once: Set-ExecutionPolicy -Scope CurrentUser RemoteSigned.",
           "npx slc installs something weird — unscoped slc is a different, unrelated npm package. Always the full name: npx @wewiselabs/slc.",
-          "“slc is interactive — run it in a real terminal” — output is piped or the shell has no TTY (some CI shells, Git Bash via MinTTY). Use Windows Terminal / PowerShell / a normal terminal; doctor --json still works piped.",
+          "“slc needs a real terminal for this command” — output is piped or the shell has no TTY (agent shells, some CI shells, Git Bash via MinTTY). Use Windows Terminal / PowerShell / a normal terminal. doctor, db and bridge work piped; for audit and feature, use the --emit / --consume pair (section 08).",
           "Banner/art looks garbled — legacy console without unicode. SLC_ASCII=1 slc gives plain-ASCII art; SLC_ANIM=0 disables the intro animation.",
-          "Install fails, or prompts hang oddly, on an old Node — SLC's terminal UI runs on Ink, which needs Node 22 or newer. Check node --version and upgrade (Node 18 is past its own end-of-life anyway).",
         ],
         ur: [
           "”'slc' is not recognized“ — سیدھی کمانڈ صرف global انسٹال کے بعد ملتی ہے: npm install -g @wewiselabs/slc، پھر نیا ٹرمینل کھولیں۔",
           "-g انسٹال کے بعد بھی نہ پہچانے — npm کا global bin فولڈر PATH پر نہیں۔ npm config get prefix چلائیں، وہ فولڈر (Windows) یا اس کا bin/ (macOS/Linux) PATH میں شامل کریں، نیا ٹرمینل کھولیں۔",
           "PowerShell: ”slc.ps1 cannot be loaded because running scripts is disabled“ — اس کی جگہ slc.cmd چلائیں، یا ایک بار: Set-ExecutionPolicy -Scope CurrentUser RemoteSigned۔",
           "npx slc کچھ عجیب انسٹال کرے — بغیر scope والا slc ایک الگ، غیر متعلق npm پیکج ہے۔ ہمیشہ پورا نام: npx @wewiselabs/slc۔",
-          "”slc is interactive — run it in a real terminal“ — output pipe ہو رہی ہے یا shell کے پاس TTY نہیں (کچھ CI shells، MinTTY والا Git Bash)۔ Windows Terminal / PowerShell / عام ٹرمینل استعمال کریں؛ doctor --json پائپ ہو کر بھی چلتا ہے۔",
+          "”slc needs a real terminal for this command“ — output pipe ہو رہی ہے یا shell کے پاس TTY نہیں (agent کی shells، کچھ CI shells، MinTTY والا Git Bash)۔ Windows Terminal / PowerShell / عام ٹرمینل استعمال کریں۔ doctor، db اور bridge پائپ ہو کر بھی چلتے ہیں؛ audit اور feature کے لیے --emit / --consume والا جوڑا استعمال کریں (سیکشن 08)۔",
           "banner/آرٹ بگڑا نظر آئے — unicode کے بغیر پرانا کنسول۔ SLC_ASCII=1 slc سادہ ASCII آرٹ دیتا ہے؛ SLC_ANIM=0 ابتدائی اینیمیشن بند کرتا ہے۔",
-          "پرانے Node پر انسٹال ناکام ہو یا prompts عجیب اٹک جائیں — SLC کا ٹرمینل UI Ink پر چلتا ہے، جسے Node 22 یا نیا چاہیے۔ node --version دیکھیں اور اپ گریڈ کریں (ویسے بھی Node 18 اپنی مدت پوری کر چکا ہے)۔",
         ],
       },
       { t: "h3", en: "During a run", ur: "run کے دوران" },
       {
         t: "ul",
         en: [
-          "“Could not parse …output.json” — SLC shows what the file actually starts with. Empty → the agent saved to the wrong path. Prose → tell the agent “save the raw JSON only, no commentary”. (UTF-16/BOM encodings are decoded automatically.)",
-          "“Expected a JSON array of files but found none” — use a more capable model, or in bridge mode make sure the agent wrote real JSON to the output file.",
-          "“The output looks truncated” — the model hit its output limit. Use a larger-output model, or bridge mode with your agent.",
+          "“Could not parse …output.json” — the message carries the real parser error and the tail of the file, and SLC shows what the file starts with too. (UTF-16/BOM encodings are decoded automatically.)",
+          "“The … output is empty” — the agent saved nothing, or saved to a different path than SLC asked for.",
+          "“No JSON array/object was found in the … output” — the agent replied with prose. Tell it: save the JSON only, no commentary. This is not a model-capability problem — code fences inside the JSON are fine as of v0.1.7.",
+          "“The … output looks truncated” — the model hit its output limit mid-answer. Use bridge mode: your own agent writes the file, so there is no cap.",
           "slc doctor: N error(s) — in API mode, accept the one-tap auto-fix (it re-prompts your model to repair only the broken files). In bridge mode, fix in your agent and run slc doctor again.",
           "Key check failed — check the base URL + key; you can still save and continue. OpenRouter/Ollama need their own base URLs.",
           "OpenAI 400 “Unsupported parameter” (gpt-5 / o-series) — handled automatically: SLC adapts max_tokens → max_completion_tokens and drops pinned temperature, then retries. Update SLC if you still see it.",
           "Generation dies at exactly 2 minutes — old versions had a 120s network cap; generations now get 5 minutes. Update SLC.",
           "“Rate limited (429)” / provider hiccup — wait a moment; API calls retry with backoff automatically.",
-          "The taste demo didn't open in a browser — open .slc/preview/demo.html yourself; the path is always printed. A blocked opener never stops the run.",
+          "The taste demo didn't open in a browser — open .slc/preview/demo.html yourself; the path is always printed. A blocked opener never stops the run, and slc --no-open skips the launch entirely.",
+          "“total_tasks says N but M task(s) are listed” (STALE_COUNT) — slc doctor --fix recomputes it. The task list is the truth; the count is derived from it.",
+          "“Backend endpoint X is not consumed by any frontend CONTRACT” — if that's deliberate (a webhook, a cron target), list it under a no_ui: key in the backend CONTRACT. Prose saying “nothing calls this” doesn't count.",
+          "“The phases: roll-up uses - id:” (AMBIGUOUS_REGISTRY) — inside task_index.md, write phase entries as - phase: N. - id: is the task registry's key.",
+          "Files under .slc/ are enormous — expected, and not a spec-size violation. See section 13.",
           "It generated the wrong thing — answer No at the review gate and describe the change; the backend regenerates.",
           "Want a totally clean slate — delete spec/ and .slc/, run slc again.",
         ],
         ur: [
-          "”Could not parse …output.json“ — SLC دکھاتا ہے کہ فائل واقعی کس چیز سے شروع ہوتی ہے۔ خالی ہو ← agent نے غلط راستے پر محفوظ کیا۔ عبارت ہو ← agent سے کہیں ”صرف خام JSON محفوظ کرو، کوئی تبصرہ نہیں“۔ (UTF-16/BOM encodings خودبخود پڑھ لی جاتی ہیں۔)",
-          "”Expected a JSON array of files but found none“ — زیادہ قابل ماڈل لیں، یا bridge mode میں یقینی بنائیں کہ agent نے output فائل میں اصلی JSON لکھی ہے۔",
-          "”The output looks truncated“ — ماڈل کی output حد آ گئی۔ بڑی output والا ماڈل لیں، یا اپنے agent کے ساتھ bridge mode۔",
+          "”Could not parse …output.json“ — پیغام میں parser کی اصل غلطی اور فائل کا آخری حصہ شامل ہوتا ہے، اور SLC یہ بھی دکھاتا ہے کہ فائل کس چیز سے شروع ہوتی ہے۔ (UTF-16/BOM encodings خودبخود پڑھ لی جاتی ہیں۔)",
+          "”The … output is empty“ — agent نے کچھ محفوظ نہیں کیا، یا SLC کے بتائے راستے کے بجائے کہیں اور محفوظ کیا۔",
+          "”No JSON array/object was found in the … output“ — agent نے JSON کے بجائے عبارت لکھ دی۔ اس سے کہیں: صرف JSON محفوظ کرو، کوئی تبصرہ نہیں۔ یہ ماڈل کی صلاحیت کا مسئلہ نہیں — v0.1.7 سے JSON کے اندر code fences بالکل ٹھیک ہیں۔",
+          "”The … output looks truncated“ — جواب کے درمیان ماڈل کی output حد آ گئی۔ bridge mode استعمال کریں: فائل آپ کا اپنا agent لکھتا ہے، اس لیے کوئی حد نہیں۔",
           "slc doctor: N error(s) — API mode میں ایک tap والا auto-fix قبول کریں (یہ صرف خراب فائلوں کی مرمت کے لیے ماڈل کو دوبارہ کہتا ہے)۔ bridge mode میں اپنے agent سے ٹھیک کروا کر slc doctor دوبارہ چلائیں۔",
           "Key check failed — base URL اور key دیکھیں؛ پھر بھی محفوظ کر کے جاری رکھ سکتے ہیں۔ OpenRouter/Ollama کے اپنے base URLs ہوتے ہیں۔",
           "OpenAI 400 ”Unsupported parameter“ (gpt-5 / o-series) — خودبخود سنبھال لیا جاتا ہے: SLC، max_tokens کو max_completion_tokens بنا دیتا ہے اور مقررہ temperature ہٹا کر دوبارہ کوشش کرتا ہے۔ پھر بھی نظر آئے تو SLC اپ ڈیٹ کریں۔",
           "generation ٹھیک 2 منٹ پر مر جائے — پرانے ورژنز میں 120 سیکنڈ کی حد تھی؛ اب generations کو 5 منٹ ملتے ہیں۔ SLC اپ ڈیٹ کریں۔",
           "”Rate limited (429)“ / provider کی خرابی — تھوڑا انتظار کریں؛ API کالز backoff کے ساتھ خود دوبارہ کوشش کرتی ہیں۔",
-          "taste demo براؤزر میں نہ کھلے — .slc/preview/demo.html خود کھول لیں؛ راستہ ہمیشہ چھپا ہوتا ہے۔ بند opener کبھی run نہیں روکتا۔",
+          "taste demo براؤزر میں نہ کھلے — .slc/preview/demo.html خود کھول لیں؛ راستہ ہمیشہ چھپا ہوتا ہے۔ بند opener کبھی run نہیں روکتا، اور slc --no-open براؤزر کھولنا مکمل طور پر چھوڑ دیتا ہے۔",
+          "”total_tasks says N but M task(s) are listed“ (STALE_COUNT) — slc doctor --fix اسے دوبارہ گن دیتا ہے۔ سچ task list ہے؛ شمار اسی سے اخذ ہوتا ہے۔",
+          "”Backend endpoint X is not consumed by any frontend CONTRACT“ — اگر یہ جان بوجھ کر ہے (کوئی webhook یا cron ہدف)، تو اسے backend CONTRACT میں no_ui: کے تحت درج کریں۔ یہ عبارت لکھ دینا کہ ”اسے کوئی نہیں بلاتا“ کافی نہیں۔",
+          "”The phases: roll-up uses - id:“ (AMBIGUOUS_REGISTRY) — task_index.md میں phase کے اندراج - phase: N کی شکل میں لکھیں۔ - id: صرف task registry کی key ہے۔",
+          ".slc/ کی فائلیں بہت بڑی ہیں — یہ متوقع ہے، اور spec کے حجم کی خلاف ورزی نہیں۔ سیکشن 13 دیکھیں۔",
           "غلط چیز بن گئی — review gate پر No کہہ کر تبدیلی بتائیں؛ backend دوبارہ بنتا ہے۔",
           "بالکل صاف شروعات چاہیے — spec/ اور .slc/ حذف کر کے slc دوبارہ چلائیں۔",
         ],
+      },
+    ],
+  },
+  {
+    id: "slc-folder",
+    num: "13",
+    title: { en: "Why .slc/ files are big", ur: ".slc/ کی فائلیں بڑی کیوں ہیں" },
+    blocks: [
+      {
+        t: "p",
+        en: "Two folders, two different rules. Mixing them up is the most common false alarm.",
+        ur: "دو فولڈر، دو الگ اصول۔ ان دونوں کو آپس میں ملا دینا سب سے عام غلط فہمی ہے۔",
+      },
+      {
+        t: "table",
+        head: {
+          en: ["", "spec/", ".slc/"],
+          ur: ["", "spec/", ".slc/"],
+        },
+        rows: {
+          en: [
+            ["What it is", "The product — your specs", "The machinery — prompts, state, reports"],
+            ["Who reads it", "Your coding agent, once per task, forever", "One model, once — then it's replaced"],
+            ["Size rule", "The 4KB / 3-domain split rule", "None"],
+            ["Commit it?", "Yes", "No — gitignored"],
+          ],
+          ur: [
+            ["یہ کیا ہے", "اصل چیز — آپ کی specs", "مشینری — prompts، state، reports"],
+            ["اسے کون پڑھتا ہے", "آپ کا coding agent، ہر task پر، ہمیشہ", "ایک ماڈل، ایک بار — پھر یہ بدل جاتی ہے"],
+            ["حجم کا اصول", "4KB / 3-domain والا تقسیم کا اصول", "کوئی نہیں"],
+            ["commit کریں؟", "ہاں", "نہیں — gitignored"],
+          ],
+        },
+      },
+      {
+        t: "p",
+        en: "A .slc/run/*.prompt.md is large because it carries your whole requirement inline: a 42KB brief makes a ~50KB prompt file. That's the prompt doing its job, not a rule being broken.",
+        ur: "کوئی .slc/run/*.prompt.md اس لیے بڑی ہوتی ہے کہ اس میں آپ کی پوری requirement شامل ہوتی ہے: 42KB کی brief سے تقریباً 50KB کی prompt فائل بنتی ہے۔ یہ prompt اپنا کام کر رہا ہے، کوئی اصول نہیں ٹوٹ رہا۔",
+      },
+      {
+        t: "callout",
+        tone: "info",
+        en: "Length there is still a cost signal: everything in that file rides in the request every time that phase runs. If it feels heavy, the lever is a tighter requirement — not splitting the prompt file, which would do nothing. The 4KB rule exists because an agent loads a spec section on every task, so the same bytes get paid for hundreds of times. Nothing in .slc/ is ever loaded twice.",
+        ur: "پھر بھی وہاں کی لمبائی لاگت کا اشارہ ہے: اس فائل کی ہر چیز اس مرحلے کے ہر run میں request کے ساتھ جاتی ہے۔ اگر یہ بھاری لگے تو اصل حل ایک مختصر اور جامع requirement ہے — prompt فائل کو تقسیم کرنا، جس سے کچھ فرق نہیں پڑے گا۔ 4KB کا اصول اس لیے ہے کہ agent ہر task پر spec کا ایک حصہ لوڈ کرتا ہے، یوں وہی bytes سینکڑوں بار ادا ہوتے ہیں۔ .slc/ کی کوئی چیز کبھی دو بار لوڈ نہیں ہوتی۔",
       },
       {
         t: "callout",
