@@ -1,0 +1,27 @@
+{
+  "_about": "Every spoken line of the short. `text` is the caption; `parts` is how it is performed: [what to say, pace, pause after (s)]; `hold` stretches the pause after a word. Edit, then run: python video/narrate-short.py",
+  "voices": { "claude": "af_heart", "dev": "am_michael" },
+  "lines": [
+    { "id": "hi", "who": "claude", "text": "Hi! I'm Claude. What are we building today?",
+      "parts": [["Hi!", 1.0, 0.06], ["I'm Claude.", 1.04, 0.05], ["What are we building today?", 1.1, 0]] },
+    { "id": "met", "who": "dev", "text": "We've met.", "parts": [["We've met.", 0.9, 0]] },
+    { "id": "times47", "who": "dev", "text": "Forty-seven times.", "parts": [["Forty-seven times.", 0.88, 0]] },
+    { "id": "love", "who": "claude", "text": "Love that for us! Okay — tell me everything.",
+      "parts": [["Love that for us!", 1.08, 0.14], ["Okay, tell me everything!", 1.1, 0]] },
+    { "id": "dump", "who": "dev", "text": "Classroom app. Postgres. Logins go in cookies, not local storage. Admins only. Teachers grade. Students—",
+      "parts": [["Classroom app. Postgres. Logins go in cookies, not local storage. Admins only. Teachers grade. Students.", 1.3, 0]] },
+    { "id": "got", "who": "claude", "text": "Got it! So we'll save the passwords in local storage.",
+      "parts": [["Got it!", 1.04, 0.1], ["So we'll save the passwords in local storage.", 1.06, 0]] },
+    { "id": "write", "who": "dev", "text": "Okay. This time, I'm writing it down.",
+      "parts": [["Okay.", 0.88, 0.32], ["This time, I'm writing it down.", 0.94, 0]] },
+    { "id": "oh", "who": "claude", "text": "Oh… you wrote it all down.",
+      "parts": [["Oh... you wrote it all down.", 0.9, 0]], "hold": { "0": 0.45 } },
+    { "id": "read", "who": "claude", "text": "Cookies, not local storage. Admins only. Teachers grade.",
+      "parts": [["Cookies, not local storage.", 0.98, 0.14], ["Admins only.", 0.98, 0.1], ["Teachers grade.", 0.98, 0]] },
+    { "id": "dont", "who": "claude", "text": "I don't remember you. But I know exactly what we're building.",
+      "parts": [["I don't remember you.", 0.9, 0.42], ["But I know exactly what we're building.", 0.95, 0]] },
+    { "id": "wb", "who": "dev", "text": "Welcome back.", "parts": [["Welcome back.", 0.9, 0]] },
+    { "id": "met2", "who": "claude", "text": "So… have we met?", "parts": [["So...", 0.9, 0.22], ["have we met?", 1.0, 0]] },
+    { "id": "times48", "who": "dev", "text": "Forty-eight times.", "parts": [["Forty-eight times.", 0.95, 0]] }
+  ]
+}

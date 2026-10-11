@@ -1,0 +1,889 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   "Have we met?" — the SLC short. A fixed 1080×1920 stage scaled to fit; it
+   never reflows. Everything is prefixed sh- so it can't leak into the site.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.sh-root {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #000;
+  color: #f4efe6;
+  font-family: var(--sh-sans), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  cursor: pointer;
+}
+.sh-root.is-video {
+  cursor: none;
+}
+.sh-root *,
+.sh-root *::before,
+.sh-root *::after {
+  box-sizing: border-box;
+}
+:where(.sh-root) h1,
+:where(.sh-root) h2,
+:where(.sh-root) p {
+  margin: 0;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+  color: inherit;
+}
+:where(.sh-root) a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.sh-stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1080px;
+  height: 1920px;
+  overflow: hidden;
+  background: #05040f;
+  transform: translate(-50%, -50%) scale(var(--s, 0.42));
+}
+.sh-frame,
+.sh-shot {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.sh-layer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1080px;
+  height: 1920px;
+  transform-origin: 0 0;
+}
+.sh-layer > * {
+  position: absolute;
+}
+.sh-layer svg,
+.sh-sprite svg,
+.sh-portrait svg {
+  display: block;
+}
+
+/* ── night background for close-ups: shallow depth of field ── */
+.sh-bg {
+  left: 0;
+  top: 0;
+  width: 1080px;
+  height: 1920px;
+}
+.sh-bg > i {
+  position: absolute;
+  display: block;
+}
+.sh-sky {
+  left: -700px;
+  top: -700px;
+  right: -700px;
+  bottom: -700px;
+  background: linear-gradient(
+    180deg,
+    #07061c 0%,
+    #0b0a27 28%,
+    #171242 44%,
+    #2a1b5e 51%,
+    #4b2973 55.5%,
+    #2c1d62 60%,
+    #130f33 72%,
+    #0a0922 100%
+  );
+}
+.sh-bg.warm .sh-sky {
+  background: linear-gradient(
+    180deg,
+    #07061c 0%,
+    #0b0a27 28%,
+    #1d1446 44%,
+    #3a1f63 51%,
+    #63306f 55.5%,
+    #34205f 60%,
+    #150f33 72%,
+    #0a0922 100%
+  );
+}
+.sh-star {
+  background: #ede7ff;
+}
+.sh-moonglow {
+  left: 520px;
+  top: 50px;
+  width: 700px;
+  height: 700px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 232, 184, 0.34), rgba(255, 201, 138, 0.08) 50%, rgba(255, 201, 138, 0) 100%);
+}
+.sh-moon {
+  left: 790px;
+  top: 330px;
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 36%, #fff8de, #f3dda6 68%, #e2c68a 100%);
+  box-shadow: 0 0 70px rgba(255, 232, 184, 0.45);
+  filter: blur(1.5px);
+}
+.sh-bokeh {
+  border-radius: 50%;
+  mix-blend-mode: screen;
+}
+
+.sh-parapet {
+  left: -700px;
+  right: -700px;
+  height: 1500px;
+  background:
+    linear-gradient(180deg, rgba(5, 4, 15, 0) 0%, rgba(5, 4, 15, 0.82) 70%),
+    repeating-linear-gradient(180deg, #1e1a45 0 10px, transparent 10px 72px),
+    #2a2553;
+}
+.sh-parapet .cap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -28px;
+  height: 28px;
+  background: linear-gradient(180deg, #9a92e6 0 6px, #4b4488 6px 22px, #1a1640 22px);
+}
+.sh-portrait {
+  transform-origin: 50% 100%;
+}
+.sh-black {
+  position: absolute;
+  display: block;
+  inset: 0;
+  background: #000;
+}
+.sh-zz {
+  position: absolute;
+  left: 790px;
+  top: 520px;
+}
+.sh-doclight {
+  left: -400px;
+  right: -400px;
+  top: 760px;
+  height: 1400px;
+  background: radial-gradient(ellipse at 50% 72%, rgba(170, 235, 255, 0.5), rgba(170, 235, 255, 0) 58%);
+  mix-blend-mode: screen;
+}
+
+/* ── the letter ── */
+.sh-doc {
+  position: absolute;
+  width: 680px;
+  padding: 34px 40px 38px;
+  border-radius: 18px;
+  background: linear-gradient(160deg, #fffbf3, #f1eaff);
+  color: #2a2140;
+  font-family: var(--sh-mono), monospace;
+  font-size: 27px;
+  line-height: 1.38;
+  transform-origin: 50% 0;
+}
+.sh-doc-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding-bottom: 14px;
+  margin-bottom: 14px;
+  border-bottom: 2px solid rgba(42, 33, 64, 0.12);
+}
+.sh-doc-head b {
+  font-size: 42px;
+  background: linear-gradient(90deg, #ff5a1f, #ff3d8b);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.sh-doc-head span {
+  font-size: 19px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #8a7fb0;
+}
+.sh-doc p.h {
+  margin-top: 10px;
+  color: #7c5cff;
+  font-weight: 700;
+}
+.sh-doc p.why {
+  color: #c2410c;
+  font-weight: 700;
+}
+
+/* ── sticky notes ── */
+.sh-note {
+  position: absolute;
+  padding: 30px 22px 26px;
+  font-family: var(--sh-marker), cursive;
+  font-size: 40px;
+  line-height: 1.1;
+  color: #2a1b10;
+  text-align: center;
+  white-space: pre-line;
+  transform-origin: 50% 0;
+  box-shadow:
+    0 18px 30px rgba(0, 0, 0, 0.45),
+    inset 0 -12px 20px rgba(0, 0, 0, 0.07);
+}
+.sh-note::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -14px;
+  width: 110px;
+  height: 30px;
+  margin-left: -55px;
+  background: rgba(255, 255, 255, 0.45);
+  transform: rotate(-3deg);
+}
+
+.sh-glint {
+  position: absolute;
+  overflow: hidden;
+}
+.sh-glint i {
+  position: absolute;
+  left: 12px;
+  height: 7px;
+  background: rgba(190, 240, 255, 0.8);
+}
+
+/* ── your close-up ── */
+.sh-hoodie {
+  height: 900px;
+  background: linear-gradient(90deg, #2a2456 0 93.75%, #4a42a0 93.75%);
+}
+.sh-screenlight {
+  left: -300px;
+  right: -300px;
+  top: 640px;
+  height: 1400px;
+  background: radial-gradient(ellipse at 50% 82%, rgba(160, 215, 255, 0.6), rgba(160, 215, 255, 0) 55%);
+  mix-blend-mode: screen;
+}
+.sh-laptop {
+  left: 250px;
+  top: 1500px;
+  width: 820px;
+  height: 700px;
+  display: flex;
+  justify-content: center;
+  padding-top: 120px;
+  border-radius: 26px 26px 0 0;
+  background: linear-gradient(180deg, #2b2650, #17132f 42%);
+  box-shadow:
+    inset 0 3px 0 #4a42a0,
+    0 -30px 80px rgba(160, 215, 255, 0.22);
+  filter: blur(1.5px);
+}
+.sh-laptop .logo {
+  font-family: var(--sh-mono), monospace;
+  font-weight: 700;
+  font-size: 84px;
+  color: #ff6b33;
+  text-shadow:
+    0 0 24px rgba(255, 107, 51, 0.8),
+    0 0 60px rgba(255, 107, 51, 0.45);
+}
+.sh-mugs {
+  left: 24px;
+  top: 1660px;
+  filter: blur(3px);
+}
+.sh-mugs > div {
+  position: absolute;
+}
+.sh-clock {
+  position: absolute;
+  left: 64px;
+  top: 150px;
+  padding: 12px 20px 8px;
+  font-family: var(--font-pixel), monospace;
+  font-size: 36px;
+  color: #ffe1cc;
+  background: rgba(20, 16, 48, 0.72);
+  border: 2px solid rgba(255, 255, 255, 0.14);
+}
+
+/* ── the wall: tally + sticky notes ── */
+.sh-wall {
+  left: -160px;
+  top: -190px;
+}
+.sh-wall svg {
+  display: block;
+}
+.sh-wallmoon {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 82% 0%, rgba(185, 168, 255, 0.3), rgba(185, 168, 255, 0) 55%),
+    linear-gradient(180deg, rgba(5, 4, 15, 0) 55%, rgba(5, 4, 15, 0.65));
+}
+.sh-chalktitle {
+  left: 110px;
+  top: 360px;
+  font-family: var(--sh-marker), cursive;
+  font-size: 66px;
+  color: #ece8f6;
+  opacity: 0.92;
+  transform: rotate(-4deg);
+}
+.sh-chalk {
+  left: 0;
+  top: 0;
+}
+.sh-chalk line {
+  stroke: #ece8f6;
+  stroke-linecap: round;
+}
+.sh-chalk line.a {
+  stroke-width: 11;
+  opacity: 0.86;
+}
+.sh-chalk line.b {
+  stroke-width: 4;
+  opacity: 0.3;
+}
+.sh-chalk line.now {
+  stroke: #fff;
+  opacity: 1;
+}
+.sh-wallclock {
+  width: 190px;
+  height: 190px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #f4efe6 0 61%, #2a2456 62% 70%, #4b4488 71%);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+.sh-wallclock i {
+  position: absolute;
+  left: 50%;
+  bottom: 50%;
+  transform-origin: 50% 100%;
+  background: #1a1020;
+}
+.sh-wallclock .h {
+  width: 9px;
+  height: 46px;
+  margin-left: -4.5px;
+}
+.sh-wallclock .m {
+  width: 5px;
+  height: 66px;
+  margin-left: -2.5px;
+}
+.sh-context {
+  position: absolute;
+  left: 70px;
+  right: 150px;
+  top: 180px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 22px;
+  background: rgba(15, 12, 40, 0.78);
+  border: 2px solid rgba(255, 255, 255, 0.14);
+  font-family: var(--sh-mono), monospace;
+  font-size: 26px;
+  color: #cfc8f5;
+}
+.sh-context span {
+  letter-spacing: 0.14em;
+}
+.sh-context i {
+  flex: 1;
+  height: 16px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.08);
+}
+.sh-context b {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #2bd99f, #ffb547);
+}
+.sh-context em {
+  min-width: 72px;
+  font-style: normal;
+  text-align: right;
+}
+
+/* ── title card ── */
+.sh-cardbg {
+  background: #1a1240;
+}
+.sh-cardbg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 48%, rgba(255, 107, 51, 0.38), rgba(26, 18, 64, 0) 52%);
+}
+.sh-rays {
+  position: absolute;
+  left: 50%;
+  top: 48%;
+  width: 3400px;
+  height: 3400px;
+  background: repeating-conic-gradient(from 0deg, #2a1b5e 0deg 9deg, #3b2380 9deg 18deg);
+}
+.sh-cardtext {
+  position: absolute;
+  left: 50%;
+  top: 48%;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-pixel), monospace;
+  font-weight: 700;
+  font-size: 98px;
+  line-height: 1.05;
+  color: #fff4d6;
+  white-space: nowrap;
+  text-shadow:
+    7px 7px 0 #ff3d8b,
+    14px 14px 0 rgba(0, 0, 0, 0.35);
+}
+
+/* ── SLC at work ── */
+.sh-termbg {
+  background: radial-gradient(ellipse at 50% 40%, #241a5c, #0b0a27 70%);
+}
+.sh-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(185, 168, 255, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(185, 168, 255, 0.07) 1px, transparent 1px);
+  background-size: 60px 60px;
+}
+.sh-termtitle {
+  position: absolute;
+  left: 40px;
+  right: 40px;
+  top: 250px;
+  text-align: center;
+  font-size: 96px;
+  font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+}
+.sh-termtitle .g .sh-word {
+  background: linear-gradient(95deg, #ffe1a8, #ff6b33 45%, #ff3d8b);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.sh-term {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  width: 990px;
+  padding-bottom: 38px;
+  overflow: hidden;
+  border-radius: 22px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.04));
+  border: 2px solid rgba(255, 255, 255, 0.16);
+  box-shadow:
+    0 40px 90px rgba(0, 0, 0, 0.5),
+    0 0 90px rgba(124, 92, 255, 0.28);
+  font-family: var(--sh-mono), monospace;
+  font-size: 39px;
+  color: #ede9ff;
+}
+.sh-term .bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 22px 26px;
+  background: rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+.sh-term .bar i {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #ff5f57;
+}
+.sh-term .bar i:nth-child(2) {
+  background: #febc2e;
+}
+.sh-term .bar i:nth-child(3) {
+  background: #28c840;
+}
+.sh-term .bar span {
+  margin-left: 14px;
+  font-size: 24px;
+  color: rgba(237, 233, 255, 0.6);
+}
+.sh-term .cmd {
+  padding: 34px 38px 18px;
+  font-size: 44px;
+}
+.sh-term .ps {
+  font-weight: 700;
+  background: linear-gradient(90deg, #ff6b33, #ff3d8b);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.sh-term .caret {
+  display: inline-block;
+  width: 20px;
+  height: 40px;
+  margin-left: 4px;
+  vertical-align: -6px;
+  background: #ede9ff;
+}
+.sh-term .row {
+  padding: 10px 38px;
+}
+.sh-term .row b {
+  font-weight: 700;
+}
+.sh-term .ok b {
+  color: #2bd99f;
+}
+.sh-term .warn {
+  color: #ffd9a6;
+}
+.sh-term .warn b {
+  color: #ffb547;
+}
+.sh-term .tag {
+  margin: 26px 38px 0;
+  font-size: 27px;
+  color: rgba(237, 233, 255, 0.55);
+}
+.sh-stamp {
+  position: absolute;
+  right: 34px;
+  top: 12px;
+  padding: 10px 22px 6px;
+  font-family: var(--font-pixel), monospace;
+  font-size: 44px;
+  letter-spacing: 0.06em;
+  color: #ff4d6d;
+  border: 5px solid #ff4d6d;
+  background: rgba(255, 77, 109, 0.1);
+}
+
+/* ── new session ── */
+.sh-black-bg {
+  background: #000;
+}
+.sh-crt {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  transform-origin: 50% 50%;
+}
+.sh-fill {
+  position: absolute;
+  inset: 0;
+}
+.sh-slice {
+  position: absolute;
+  left: 0;
+  right: 0;
+  background: rgba(124, 92, 255, 0.28);
+  mix-blend-mode: screen;
+}
+.sh-glitchtext {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 330px;
+  text-align: center;
+  font-family: var(--sh-mono), monospace;
+  font-weight: 700;
+  font-size: 44px;
+  letter-spacing: 0.08em;
+  color: #fff;
+  text-shadow:
+    4px 0 #ff2d55,
+    -4px 0 #2bd9ff;
+}
+
+/* ── rooftop ── */
+.sh-world {
+  left: 0;
+  top: 0;
+  width: 900px;
+  height: 1600px;
+  transform-origin: 0 0;
+}
+.sh-sprite {
+  position: absolute;
+}
+.sh-over {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+/* ── end card ── */
+.sh-endshade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(5, 4, 15, 0.84) 0%, rgba(5, 4, 15, 0.6) 42%, rgba(5, 4, 15, 0) 66%);
+}
+.sh-end {
+  position: absolute;
+  left: 50px;
+  right: 50px;
+  top: 300px;
+  text-align: center;
+}
+.sh-end .kick {
+  font-family: var(--sh-mono), monospace;
+  font-size: 25px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #b9a8ff;
+}
+.sh-end h2 {
+  margin-top: 38px;
+  font-size: 104px;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+}
+.sh-end .l1,
+.sh-end .l2 {
+  display: block;
+}
+.sh-word {
+  display: inline-block;
+  white-space: pre;
+}
+.sh-end .l2 .sh-word {
+  background: linear-gradient(95deg, #ffe1a8, #ff6b33 45%, #ff3d8b);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.sh-end .pill {
+  display: inline-flex;
+  gap: 18px;
+  margin-top: 74px;
+  padding: 22px 36px;
+  font-family: var(--sh-mono), monospace;
+  font-size: 44px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 0 60px rgba(255, 107, 51, 0.22);
+}
+.sh-end .pill span {
+  color: #ff6b33;
+}
+.sh-end .url {
+  margin-top: 30px;
+  font-family: var(--sh-mono), monospace;
+  font-size: 42px;
+  background: linear-gradient(90deg, #ffd9a6, #ff6b33, #ff3d8b);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.sh-legal {
+  position: absolute;
+  left: 90px;
+  right: 90px;
+  bottom: 110px;
+  text-align: center;
+  font-family: var(--sh-mono), monospace;
+  font-size: 20px;
+  line-height: 1.4;
+  color: rgba(244, 239, 230, 0.6);
+}
+
+/* ── overlays: hook, captions, transitions, lens ── */
+.sh-flash {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+}
+.sh-whip {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.09) 0 3px, transparent 3px 22px);
+}
+.sh-hook {
+  position: absolute;
+  left: 50%;
+  top: 210px;
+  padding: 18px 30px 16px;
+  font-size: 54px;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  white-space: nowrap;
+  color: #121018;
+  background: #fff;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.4);
+  transform-origin: 50% 50%;
+}
+.sh-hook b {
+  color: #ff4500;
+}
+.sh-cap {
+  position: absolute;
+  left: 60px;
+  right: 140px;
+  bottom: 390px;
+  text-align: center;
+}
+.sh-cap .who {
+  display: inline-block;
+  margin-bottom: 14px;
+  padding: 7px 14px 5px;
+  font-family: var(--sh-mono), monospace;
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+}
+.sh-cap.claude .who {
+  color: #1a1020;
+  background: #e98a66;
+}
+.sh-cap.dev .who {
+  color: #0b0a27;
+  background: #8fdcff;
+}
+.sh-cap p {
+  font-size: 76px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: #fff;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 10px rgba(8, 6, 20, 0.88);
+  text-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+}
+.sh-cap p span {
+  display: inline-block;
+  margin: 0 0.13em;
+  transform-origin: 50% 70%;
+}
+.sh-cap p .next {
+  opacity: 0.42;
+}
+.sh-cap.claude p .now {
+  color: #ffb08a;
+}
+.sh-cap.dev p .now {
+  color: #9fe4ff;
+}
+.sh-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 45%, rgba(0, 0, 0, 0) 56%, rgba(0, 0, 0, 0.55) 100%);
+}
+.sh-grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.06;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+}
+
+/* ── website player UI ── */
+.sh-ui {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 34px;
+  background: rgba(5, 4, 15, 0.5);
+}
+.sh-ui.paused {
+  background: rgba(5, 4, 15, 0.3);
+}
+.sh-ui .eyebrow {
+  font-family: var(--sh-mono), monospace;
+  font-size: 30px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #b9a8ff;
+}
+.sh-ui h1 {
+  font-size: 140px;
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  background: linear-gradient(95deg, #fff1c9, #ffb36b 45%, #ff6b9a);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.sh-ui .play {
+  display: grid;
+  place-items: center;
+  width: 200px;
+  height: 200px;
+  padding-left: 10px;
+  border: 0;
+  border-radius: 0;
+  font-size: 96px;
+  color: #fff;
+  background: linear-gradient(135deg, #ff6b33, #ff3d8b);
+  box-shadow: 0 20px 60px rgba(255, 61, 139, 0.5);
+  cursor: pointer;
+}
+.sh-ui .play:focus-visible {
+  outline: 6px solid #fff1c9;
+  outline-offset: 8px;
+}
+.sh-ui .hint {
+  font-family: var(--sh-mono), monospace;
+  font-size: 30px;
+  color: rgba(244, 239, 230, 0.72);
+}
+.sh-ui .again {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 44px;
+}
+.sh-ui .again a {
+  font-size: 42px;
+  color: #ffd9a6;
+}
+.sh-ui .spin {
+  width: 70px;
+  height: 70px;
+  border: 8px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: sh-spin 0.8s linear infinite;
+}
+@keyframes sh-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.sh-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 6;
+  height: 8px;
+  transform-origin: 0 50%;
+  background: linear-gradient(90deg, #ff6b33, #ff3d8b);
+}

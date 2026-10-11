@@ -4,6 +4,7 @@
 //   node render.mjs --format vertical     just one: vertical | landscape | square
 //   node render.mjs --preview --times 3,12.5,40      stills at those seconds only (fast check)
 //   node render.mjs --url http://localhost:3000      use a site that's already running
+//   node render.mjs --film short          "Have we met?" (/story/short) → out/slc-short-vertical.mp4
 //
 // Needs the site built (npm run build in ../frontend) and Google Chrome. Output lands in out/:
 //   slc-story-<format>.mp4   the video: H.264 + AAC, mastered to -14 LUFS
@@ -45,8 +46,13 @@ const FORMATS = {
   // the website's "watch the story" card: silent montage + thumbnail (--format teaser)
   teaser: { w: 800, h: 450, safe: [0, 0, 0, 0] },
 };
+// --film story: the long film (/story); --film short: "Have we met?" (/story/short), vertical-native
+const FILM = opt('--film', 'story');
+if (!['story', 'short'].includes(FILM)) throw new Error(`unknown film ${FILM}`);
+const ROUTE = FILM === 'short' ? '/story/short' : '/story';
 const which = opt('--format', 'all');
-const formats = which === 'all' ? ['vertical', 'landscape'] : which.split(',');
+const formats = which === 'all' ? (FILM === 'short' ? ['vertical'] : ['vertical', 'landscape']) : which.split(',');
+if (FILM === 'short' && formats.includes('teaser')) throw new Error('the teaser is cut from the long film');
 for (const f of formats) if (!FORMATS[f]) throw new Error(`unknown format ${f}`);
 fs.mkdirSync(OUT, { recursive: true });
 
@@ -165,7 +171,7 @@ async function renderFormat(name) {
     if (m.type() === 'error' && !/404|vercel|insights|ingest|posthog/i.test(m.text())) errors.push(m.text());
   });
   await page.evaluateOnNewDocument(virtualClock);
-  await page.goto(`${site}/story?render=1&safe=${F.safe.join(',')}`, { waitUntil: 'load', timeout: 120000 });
+  await page.goto(`${site}${ROUTE}?render=1&safe=${F.safe.join(",")}`, { waitUntil: "load", timeout: 120000 });
   await page
     .waitForFunction(() => window.__story && document.fonts.status === 'loaded', { polling: 100, timeout: 60000 })
     .catch((e) => {
@@ -177,7 +183,7 @@ async function renderFormat(name) {
   const dt = 1000 / FPS;
   await page.evaluate(() => window.__story.start());
   const t0 = Date.now();
-  const tag = `slc-story-${name}`;
+  const tag = `slc-${FILM}-${name}`;
 
   if (name === 'teaser') {
     // a short, silent montage for the website's "watch the story" card, plus its thumbnail
@@ -232,12 +238,12 @@ async function renderFormat(name) {
       { stdio: ['pipe', 'inherit', 'inherit'] },
     );
     const done = new Promise((r) => ff.on('close', r));
-    const coverAt = Math.round((plan.total - 0.6) * FPS);
+    const coverAt = Math.round((plan.cover ?? plan.total - 0.6) * FPS);
     for (let i = 0; i < total; i++) {
       await page.evaluate((ms) => window.__vstep(ms), i ? dt : 0);
       const buf = await page.screenshot({ type: 'jpeg', quality: 95 });
       if (!ff.stdin.write(buf)) await new Promise((r) => ff.stdin.once('drain', r));
-      if (i === coverAt) fs.writeFileSync(path.join(OUT, `cover-${name}.jpg`), buf);
+      if (i === coverAt) fs.writeFileSync(path.join(OUT, `cover-${FILM === "short" ? "short-" : ""}${name}.jpg`), buf);
       if (i % (FPS * 5) === 0) {
         const s = (Date.now() - t0) / 1000;
         process.stdout.write(`\r${name}: ${i}/${total} frames, ${s.toFixed(0)} s elapsed, ~${((s / Math.max(1, i)) * (total - i) / 60).toFixed(1)} min left   `);
@@ -282,9 +288,23 @@ function srt(plan, lines) {
   return out.join('\n');
 }
 
+// the short's captions come with its plan: [{ start, end, who, text }]
+function captionsSrt(caps) {
+  const ts = (s) => {
+    const ms = Math.round(s * 1000);
+    const p = (n, w = 2) => String(n).padStart(w, '0');
+    return `${p(Math.floor(ms / 3600000))}:${p(Math.floor(ms / 60000) % 60)}:${p(Math.floor(ms / 1000) % 60)},${p(ms % 1000, 3)}`;
+  };
+  const names = { claude: 'Claude', dev: 'You' };
+  return caps.map((c, i) => `${i + 1}\n${ts(c.start)} --> ${ts(c.end - 0.03)}\n${names[c.who]}: ${c.text}\n`).join('\n');
+}
+
 try {
   const plans = await Promise.all(formats.map(renderFormat));
-  if (!PREVIEW && !formats.every((f) => f === 'teaser')) {
+  if (!PREVIEW && FILM === 'short') {
+    fs.writeFileSync(path.join(OUT, 'slc-short.srt'), captionsSrt(plans[0].captions));
+    console.log(`captions: out/slc-short.srt · runtime ${plans[0].total.toFixed(1)} s`);
+  } else if (!PREVIEW && !formats.every((f) => f === 'teaser')) {
     const lines = JSON.parse(fs.readFileSync(path.join(FRONT, 'components', 'story', 'lines.json'), 'utf8'));
     fs.writeFileSync(path.join(OUT, 'slc-story.srt'), srt(plans[0], lines));
     console.log(`captions: out/slc-story.srt · runtime ${plans[0].total.toFixed(1)} s`);

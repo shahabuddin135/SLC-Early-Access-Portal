@@ -49,17 +49,17 @@ const CHORDS: Array<{ bass: number; notes: number[] }> = [
 const ARP_A = [0, 1, 2, 3, 2, 1, 3, 2];
 const ARP_B = [0, 2, 1, 3, 0, 2, 3, 1];
 
-const MUSIC_LEVEL = 0.4;
+export const MUSIC_LEVEL = 0.4;
 
-class Synth {
+export class Synth {
   readonly ctx: BaseAudioContext;
   readonly music: GainNode; // ducked under narration
   readonly musicOn: GainNode; // the user's music toggle
   readonly fx: GainNode;
   readonly voice: GainNode;
-  private verb: ConvolverNode;
-  private echo: DelayNode;
-  private noise: AudioBuffer;
+  protected verb: ConvolverNode;
+  protected echo: DelayNode;
+  protected noise: AudioBuffer;
 
   constructor(ctx: BaseAudioContext, out: AudioNode) {
     this.ctx = ctx;
@@ -135,7 +135,7 @@ class Synth {
     [72, 76, 79, 83, 86, 91].forEach((n, i) => this.pluck(mtof(n), t + 0.1 + i * 0.11, 0.05));
   }
 
-  private pad(f: number, t: number, dur: number, i: number) {
+  protected pad(f: number, t: number, dur: number, i: number) {
     const ctx = this.ctx;
     const g = ctx.createGain();
     const lp = ctx.createBiquadFilter();
@@ -162,7 +162,7 @@ class Synth {
     g.connect(this.verb);
   }
 
-  private bass(f: number, t: number, dur: number, vol: number) {
+  protected bass(f: number, t: number, dur: number, vol: number) {
     const ctx = this.ctx;
     const o = ctx.createOscillator();
     const g = ctx.createGain();
@@ -176,7 +176,7 @@ class Synth {
     o.stop(t + dur + 0.05);
   }
 
-  private pluck(f: number, t: number, vol: number) {
+  protected pluck(f: number, t: number, vol: number) {
     const ctx = this.ctx;
     const o = ctx.createOscillator();
     const g = ctx.createGain();
@@ -196,7 +196,7 @@ class Synth {
     o.stop(t + 0.5);
   }
 
-  private kick(t: number, vol: number, dest: AudioNode = this.music) {
+  protected kick(t: number, vol: number, dest: AudioNode = this.music) {
     const ctx = this.ctx;
     const o = ctx.createOscillator();
     const g = ctx.createGain();
@@ -210,7 +210,7 @@ class Synth {
     o.stop(t + 0.3);
   }
 
-  private clap(t: number, vol: number) {
+  protected clap(t: number, vol: number) {
     const g = this.ctx.createGain();
     g.connect(this.music);
     g.connect(this.verb);
@@ -221,7 +221,7 @@ class Synth {
     this.noiseThrough(t, 0.18, "bandpass", 1500, 1500, g, 1.1);
   }
 
-  private hat(t: number, vol: number) {
+  protected hat(t: number, vol: number) {
     const g = this.ctx.createGain();
     g.gain.setValueAtTime(vol, t);
     g.gain.exponentialRampToValueAtTime(0.0005, t + 0.045);
@@ -229,7 +229,7 @@ class Synth {
     this.noiseThrough(t, 0.06, "highpass", 7200, 7200, g);
   }
 
-  private noiseThrough(t: number, dur: number, type: BiquadFilterType, f0: number, f1: number, dest: AudioNode, q = 0.8) {
+  protected noiseThrough(t: number, dur: number, type: BiquadFilterType, f0: number, f1: number, dest: AudioNode, q = 0.8) {
     const ctx = this.ctx;
     const src = ctx.createBufferSource();
     src.buffer = this.noise;
@@ -242,7 +242,7 @@ class Synth {
     src.start(t, Math.random() * 0.4, dur + 0.05);
   }
 
-  private tone(type: OscillatorType, f0: number, f1: number, t: number, dur: number, vol: number, verb = 0) {
+  protected tone(type: OscillatorType, f0: number, f1: number, t: number, dur: number, vol: number, verb = 0) {
     const ctx = this.ctx;
     const o = ctx.createOscillator();
     const g = ctx.createGain();
@@ -262,7 +262,7 @@ class Synth {
     o.stop(t + dur + 0.02);
   }
 
-  private burst(t: number, dur: number, vol: number, type: BiquadFilterType, f0: number, f1: number, q = 0.8, verb = 0.2) {
+  protected burst(t: number, dur: number, vol: number, type: BiquadFilterType, f0: number, f1: number, q = 0.8, verb = 0.2) {
     const g = this.ctx.createGain();
     g.gain.setValueAtTime(0, t);
     g.gain.linearRampToValueAtTime(vol, t + dur * 0.35);
@@ -357,7 +357,7 @@ class Synth {
   }
 }
 
-async function decode(ctx: BaseAudioContext, url: string): Promise<AudioBuffer | null> {
+export async function decode(ctx: BaseAudioContext, url: string): Promise<AudioBuffer | null> {
   try {
     const r = await fetch(url);
     if (!r.ok) return null;
@@ -514,7 +514,7 @@ class Sound {
 export const sound = new Sound();
 
 // ── offline: the video's soundtrack ──────────────────────────────────────────
-function wavBase64(buf: AudioBuffer): string {
+export function wavBase64(buf: AudioBuffer): string {
   const sr = buf.sampleRate;
   const ch = buf.numberOfChannels;
   const len = buf.length;

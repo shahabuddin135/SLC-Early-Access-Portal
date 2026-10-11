@@ -1,7 +1,40 @@
-# The SLC story — video
+# The SLC films — video
 
-Renders the website's short film (`/story`) to video for Instagram and LinkedIn, with Kokoro
-narration, a synthesized score and sound effects.
+Two films, both rendered from the website to video with Kokoro voices, a synthesized score and
+sound effects:
+
+- **"Have we met?"** (`/story/short`): the ~55-second Reel. Every session, Claude meets you for the
+  first time, so you write it a letter. See [The short](#the-short-have-we-met) below.
+- **The SLC story** (`/story`): the long film, ~2½ minutes.
+
+## The short: "Have we met?"
+
+```bash
+cd ../frontend && npm run build
+cd ../video && node render.mjs --film short     # → out/slc-short-vertical.mp4 (~10 min)
+```
+
+Output: `slc-short-vertical.mp4` (1080 × 1920, captions burned in), `slc-short.srt`,
+`cover-short-vertical.jpg` (the hook frame) and `slc-short-vertical.wav`.
+
+- **The script** is `frontend/components/short/lines.json`. Each line is performed in `parts`:
+  `[what to say, pace, pause after]`, generated separately so a beat gets its own intonation.
+  `hold: {"<word index>": seconds}` stretches the pause after a word. Then:
+  `python narrate-short.py` (all lines) or `python narrate-short.py oh dont` (some).
+- **The film** (shots, camera, expressions, sound cues, music cues) is
+  `frontend/components/short/film.ts`; the shots are drawn in `shots.tsx`, the faces in
+  `sprites.ts`, the score and effects in `sound.ts`. Timing comes from the voice clips, so editing a
+  line re-times the picture.
+- **Voices:** Claude is `af_heart`, you are `am_michael`. Every candidate reading the real lines is
+  in `voice-samples/short/` — to swap: `CLAUDE_VOICE=bf_emma DEV_VOICE=am_liam python narrate-short.py`
+  (or change `voices` in `lines.json`), rebuild, re-render.
+- **Check a frame without rendering:** open `/story/short?t=12.5` (any second).
+- Words Kokoro says wrong are respelled in `SAY` in `narrate-short.py` (it reads "Postgres" as
+  "post-grrz"). After any change, `narrate-short.py` prints what Whisper heard for every line.
+
+## The long film
+
+Renders the website's long film (`/story`) to video for Instagram and LinkedIn.
 
 **Output** (in `out/`):
 
