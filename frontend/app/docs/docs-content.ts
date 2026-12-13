@@ -197,13 +197,13 @@ export const CLI_SECTIONS: DocSection[] = [
         t: "ul",
         en: [
           "OpenAI — base URL https://api.openai.com/v1 · e.g. gpt-5",
-          "Anthropic — pick the Anthropic shape · e.g. claude-opus-4-8",
+          "Anthropic — pick the Anthropic shape · e.g. claude-opus-5-5",
           "OpenRouter — base URL https://openrouter.ai/api/v1 · any listed model",
           "Ollama (fully local, free) — base URL http://localhost:11434/v1 · e.g. llama3.3, key: ollama",
         ],
         ur: [
           "OpenAI — base URL یہ ہے: https://api.openai.com/v1 · مثلاً gpt-5",
-          "Anthropic — Anthropic والی شکل چنیں · مثلاً claude-opus-4-8",
+          "Anthropic — Anthropic والی شکل چنیں · مثلاً claude-opus-5-5",
           "OpenRouter — base URL یہ ہے: https://openrouter.ai/api/v1 · فہرست کا کوئی بھی ماڈل",
           "Ollama (مکمل local، مفت) — base URL یہ ہے: http://localhost:11434/v1 · مثلاً llama3.3، key: ollama",
         ],
@@ -285,8 +285,8 @@ The authoritative data model is \`db/schema.sql\` (25 tables).`,
       {
         t: "callout",
         tone: "warn",
-        en: "SLC scans your requirement for secret-looking strings and warns before sending anything to your AI. Keep real keys in .slc_secrets or your environment — never in the requirement.",
-        ur: "SLC آپ کی requirement کو secrets جیسی چیزوں کے لیے اسکین کرتا ہے اور آپ کے AI کو کچھ بھی بھیجنے سے پہلے خبردار کرتا ہے۔ اصلی keys ہمیشہ .slc_secrets یا ماحول میں رکھیں — requirement میں کبھی نہیں۔",
+        en: "SLC scans your requirement for secret-looking strings and warns before sending anything to your AI. Keep real keys in your environment (or your stack's git-ignored env file) — never in the requirement.",
+        ur: "SLC آپ کی requirement کو secrets جیسی چیزوں کے لیے اسکین کرتا ہے اور آپ کے AI کو کچھ بھی بھیجنے سے پہلے خبردار کرتا ہے۔ اصلی keys ہمیشہ ماحول (environment) میں یا اپنے stack کی gitignored env فائل میں رکھیں — requirement میں کبھی نہیں۔",
       },
     ],
   },
@@ -406,8 +406,8 @@ The authoritative data model is \`db/schema.sql\` (25 tables).`,
       { t: "h3", en: "The checkpoint — SLC waits for you", ur: "چیک پوائنٹ — SLC آپ کا انتظار کرتا ہے" },
       {
         t: "p",
-        en: "After the backend specs are locked, SLC pauses on purpose. Some things only you can do: create the database, set real secrets, configure hosting. SLC scans your specs for their {PLACEHOLDER} tokens and turns them into your setup checklist. Put real values in .slc_secrets (gitignored) or your environment — then answer “all set”, “give me a minute” (SLC waits), or “skip for now” (the handoff reminds you).",
-        ur: "backend specs لاک ہونے کے بعد SLC جان بوجھ کر رکتا ہے۔ کچھ کام صرف آپ کر سکتے ہیں: ڈیٹابیس بنانا، اصلی secrets رکھنا، ہوسٹنگ سیٹ کرنا۔ SLC آپ کی specs کے {PLACEHOLDER} tokens سے آپ کی سیٹ اپ فہرست بناتا ہے۔ اصل قیمتیں .slc_secrets (gitignored) یا ماحول میں رکھیں — پھر جواب دیں: ”سب ہو گیا“، ”ذرا رکیں“ (SLC انتظار کرتا ہے) یا ”ابھی چھوڑ دیں“ (handoff یاد دلا دے گا)۔",
+        en: "After the backend specs are locked, SLC pauses on purpose. Some things only you can do: create the database, set real secrets, configure hosting. Your specs declare every {PLACEHOLDER} token in SECURITY.md's PLACEHOLDERS list — as a secret, a setting, or a person — and that list becomes your setup checklist (people are never on it). Put real values in your environment, never in the spec files — then answer “all set”, “give me a minute” (SLC waits), or “skip for now” (the handoff reminds you).",
+        ur: "backend specs لاک ہونے کے بعد SLC جان بوجھ کر رکتا ہے۔ کچھ کام صرف آپ کر سکتے ہیں: ڈیٹابیس بنانا، اصلی secrets رکھنا، ہوسٹنگ سیٹ کرنا۔ آپ کی specs ہر {PLACEHOLDER} token کو SECURITY.md کی PLACEHOLDERS فہرست میں درج کرتی ہیں — secret، setting یا کوئی شخص — اور یہی فہرست آپ کی سیٹ اپ فہرست بنتی ہے (اشخاص اس میں کبھی نہیں ہوتے)۔ اصل قیمتیں ماحول میں رکھیں، spec فائلوں میں کبھی نہیں — پھر جواب دیں: ”سب ہو گیا“، ”ذرا رکیں“ (SLC انتظار کرتا ہے) یا ”ابھی چھوڑ دیں“ (handoff یاد دلا دے گا)۔",
       },
       { t: "h3", en: "Your brand, your taste", ur: "آپ کا برانڈ، آپ کا ذوق" },
       {
@@ -506,14 +506,14 @@ The authoritative data model is \`db/schema.sql\` (25 tables).`,
         t: "ul",
         en: [
           "New tasks always land in a brand-new phase number — never a renumbered slot inside an existing phase — so ids can't collide by construction, not by careful counting.",
-          "CONTEXT.md, CONSTRAINTS.md and SECURITY.md are never touched. If the feature genuinely needs one of them to change, that's a full slc run — SLC says so instead of guessing.",
-          "You see the exact file list before anything is written, and slc doctor runs both before (adding to an already-broken tree just compounds the breakage) and immediately after.",
+          "CONTEXT.md, CONSTRAINTS.md and SECURITY.md stay frozen (the one addition SLC makes itself is declaring a new {TOKEN} in SECURITY.md's PLACEHOLDERS list). If the feature genuinely needs one of them to change, that's a full slc run — SLC says so instead of guessing.",
+          "The answer is checked, not trusted: SLC refuses it if it changes a frozen file, puts a task in an existing phase, or removes or rewords an existing line. The model returns only what is new — SLC writes the task-registry rows, the decision and every derived counter itself — and slc doctor checks the tree the feature would produce before anything is written. You see the exact file list first.",
           "No description on the command line? SLC asks for one — and you can attach a file instead of typing, which helps when the request is a long bug report or a design note you already wrote somewhere else.",
         ],
         ur: [
           "نئے tasks ہمیشہ ایک بالکل نئے phase نمبر میں آتے ہیں — کسی موجودہ phase کے اندر دوبارہ نمبر لگا کر نہیں — اس لیے ids کا ٹکرانا ساخت ہی سے ناممکن ہے، محتاط گنتی سے نہیں۔",
-          "CONTEXT.md، CONSTRAINTS.md اور SECURITY.md کو کبھی ہاتھ نہیں لگایا جاتا۔ اگر feature کے لیے واقعی ان میں سے کوئی بدلنی ضروری ہو تو یہ پورے slc run کا کام ہے — SLC اندازہ لگانے کے بجائے یہ صاف کہہ دیتا ہے۔",
-          "کچھ لکھے جانے سے پہلے آپ کو فائلوں کی مکمل فہرست دکھتی ہے، اور slc doctor پہلے بھی چلتا ہے (پہلے سے خراب tree میں اضافہ خرابی کو بڑھاتا ہے) اور فوراً بعد بھی۔",
+          "CONTEXT.md، CONSTRAINTS.md اور SECURITY.md منجمد رہتی ہیں (SLC خود صرف ایک اضافہ کرتا ہے: کسی نئے {TOKEN} کا اندراج SECURITY.md کی PLACEHOLDERS فہرست میں)۔ اگر feature کے لیے واقعی ان میں سے کوئی بدلنی ضروری ہو تو یہ پورے slc run کا کام ہے — SLC اندازہ لگانے کے بجائے یہ صاف کہہ دیتا ہے۔",
+          "جواب پر بھروسہ نہیں کیا جاتا، اسے جانچا جاتا ہے: اگر وہ کسی منجمد فائل کو بدلے، کسی موجودہ phase میں task ڈالے، یا کوئی موجودہ لائن ہٹائے یا بدلے تو SLC اسے رد کر دیتا ہے۔ model صرف نئی چیزیں واپس کرتا ہے — task registry کی سطریں، فیصلہ اور تمام گنتیاں SLC خود لکھتا ہے — اور کچھ بھی لکھنے سے پہلے slc doctor اس tree کو جانچتا ہے جو feature کے بعد بنے گا۔ پہلے آپ کو فائلوں کی مکمل فہرست دکھائی جاتی ہے۔",
           "کمانڈ لائن پر تفصیل نہیں دی؟ SLC خود پوچھ لیتا ہے — اور ٹائپ کرنے کے بجائے آپ فائل بھی لگا سکتے ہیں، جو لمبی bug report یا پہلے سے لکھے ڈیزائن نوٹ کے لیے آسان رہتا ہے۔",
         ],
       },
@@ -565,29 +565,50 @@ The authoritative data model is \`db/schema.sql\` (25 tables).`,
     blocks: [
       {
         t: "p",
-        en: "The guided flow draws interactive prompts, so it needs a real terminal — which an agent's shell usually isn't. slc doctor, slc db and slc bridge work anywhere. And the two commands you run repeatedly, audit and feature, have a headless file-in / file-out pair that needs no terminal at all:",
-        ur: "رہنمائی والا flow انٹرایکٹو prompts دکھاتا ہے، اس لیے اسے اصل ٹرمینل چاہیے — جو عموماً agent کی shell نہیں ہوتی۔ slc doctor، slc db اور slc bridge ہر جگہ چلتے ہیں۔ اور وہ دو کمانڈز جو بار بار چلتی ہیں، یعنی audit اور feature، ان کا ایک headless جوڑا ہے — فائل اندر، فائل باہر — جسے ٹرمینل کی بالکل ضرورت نہیں:",
+        en: "SLC is one engine with two ways in. The terminal UI is for people; an agent's shell has no terminal, so it drives the very same run one step at a time — and every gate is enforced by the engine, so neither way in can skip one:",
+        ur: "SLC ایک ہی engine ہے جس کے دو دروازے ہیں۔ ٹرمینل UI انسانوں کے لیے ہے؛ agent کی shell میں ٹرمینل نہیں ہوتا، اس لیے وہ بالکل وہی run ایک ایک قدم کر کے چلاتا ہے — اور ہر gate کو engine خود نافذ کرتا ہے، اس لیے کوئی بھی دروازہ کسی gate کو پھلانگ نہیں سکتا:",
       },
       {
         t: "code",
         lang: "bash",
-        code: `slc audit --emit                 # writes .slc/run/audit.prompt.md, exits 0
-# …the agent follows that file and saves .slc/run/audit.output.json…
-slc audit --consume              # prints findings; exit 1 if any are blocking
-
-slc feature "<desc>" --emit
-slc feature --consume --yes      # --yes is required before anything is written`,
+        code: `slc next --json                  # the one pending step
+slc answer scope backend         # a decision — the agent asks the person, then answers
+slc submit backend               # the agent's work — validated before it touches spec/
+slc status                       # where the run is, and who answered what`,
+      },
+      {
+        t: "ul",
+        en: [
+          "\"by\": \"human\" — the person's decision. The agent asks the exact question, then runs slc answer. Answers given without a terminal are recorded as the agent's and listed at handoff.",
+          "\"by\": \"agent\" — work for the agent. It follows the prompt file the step names, writes the files into .slc/stage/<step>/, and runs slc submit. Anything that fails slc doctor comes back with file and line; nothing reaches spec/ until it passes.",
+          "\"kind\": \"done\" — the real doctor result and the exact kickoff line for your coding agent.",
+        ],
+        ur: [
+          "\"by\": \"human\" — یہ انسان کا فیصلہ ہے۔ agent بالکل وہی سوال پوچھتا ہے، پھر slc answer چلاتا ہے۔ بغیر ٹرمینل کے دیے گئے جواب agent کے نام درج ہوتے ہیں اور handoff پر دکھائے جاتے ہیں۔",
+          "\"by\": \"agent\" — یہ agent کا کام ہے۔ وہ step میں بتائی گئی prompt فائل پر عمل کرتا ہے، فائلیں .slc/stage/<step>/ میں لکھتا ہے اور slc submit چلاتا ہے۔ جو کچھ slc doctor میں فیل ہو وہ فائل اور لائن کے ساتھ واپس آتا ہے؛ پاس ہونے تک spec/ میں کچھ نہیں پہنچتا۔",
+          "\"kind\": \"done\" — doctor کا اصل نتیجہ، اور آپ کے coding agent کے لیے شروعات کی بالکل درست لائن۔",
+        ],
       },
       {
         t: "p",
-        en: "These use the same paths as an interactive bridge run, so you can start headless and finish in a terminal — or the reverse.",
-        ur: "یہ وہی راستے استعمال کرتے ہیں جو انٹرایکٹو bridge run کرتا ہے، اس لیے آپ headless شروع کر کے ٹرمینل میں ختم کر سکتے ہیں — یا اس کا الٹ۔",
+        en: "slc bridge writes this loop into AGENTS.md and CLAUDE.md, so any agent that opens the repo knows it. The two commands you run repeatedly keep their own headless pairs:",
+        ur: "slc bridge یہ پورا طریقہ AGENTS.md اور CLAUDE.md میں لکھ دیتا ہے، تاکہ repo کھولنے والا ہر agent اسے جانتا ہو۔ بار بار چلنے والی دو کمانڈز کے اپنے headless جوڑے ہیں:",
+      },
+      {
+        t: "code",
+        lang: "bash",
+        code: `slc feature "<desc>" --emit      # writes .slc/run/feature.prompt.md
+slc feature --consume            # checks the answer — writes nothing
+slc feature --consume --yes      # writes it (refused if it breaks a rule)
+
+slc audit --emit                 # writes .slc/run/audit.prompt.md
+slc audit --consume              # prints findings; exit 1 if any are blocking`,
       },
       {
         t: "callout",
         tone: "info",
-        en: "If slc tells your agent it “needs a real terminal for this command”, there are two ways forward: the person runs slc in their own terminal and the agent answers the bridge prompt files from there, or the agent uses the headless pair above.",
-        ur: "اگر slc آپ کے agent سے کہے کہ ”اس کمانڈ کے لیے اصل ٹرمینل چاہیے“، تو آگے بڑھنے کے دو راستے ہیں: انسان اپنے ٹرمینل میں slc چلائے اور agent وہیں سے bridge کی prompt فائلوں کا جواب دے، یا agent اوپر دیا گیا headless جوڑا استعمال کرے۔",
+        en: "Running SLC's terminal UI while your agent works in another window? The bridge screen notices the agent's slc submit and moves on by itself — no keypress. From a chat with no agent, save the reply where the step says and press Enter instead.",
+        ur: "کیا SLC کا ٹرمینل UI چل رہا ہے اور آپ کا agent دوسری ونڈو میں کام کر رہا ہے؟ bridge اسکرین agent کا slc submit خود پہچان لیتی ہے اور بغیر کوئی بٹن دبائے آگے بڑھ جاتی ہے۔ اگر agent نہیں، صرف chat ہے تو جواب وہاں محفوظ کریں جہاں step بتائے، پھر Enter دبائیں۔",
       },
     ],
   },
@@ -614,6 +635,20 @@ slc feature --consume --yes      # --yes is required before anything is written`
         ur: "وہی رہنمائی والا run، مگر design-taste demo کے لیے کبھی براؤزر نہیں کھلتا:",
       },
       { t: "code", lang: "bash", code: "npx @wewiselabs/slc --no-open" },
+      {
+        t: "p",
+        en: "The same run without a terminal — for agents, scripts and CI (section 08). Add --json for machine output:",
+        ur: "یہی run بغیر ٹرمینل کے — agents، scripts اور CI کے لیے (سیکشن 08)۔ مشین کے لیے output چاہیے تو --json لگائیں:",
+      },
+      {
+        t: "code",
+        lang: "bash",
+        code: `slc next                      # the pending step
+slc answer <step> "<value>"   # a decision (--reason "<why>" records an override)
+slc submit <step>             # an agent's work, validated before it lands
+slc status                    # where the run is, and who answered what
+slc reset --regenerate        # start the specs over (the old tree goes to .slc/trash/)`,
+      },
       {
         t: "p",
         en: "For a project that already has a spec tree (section 07 covers each of these in full):",

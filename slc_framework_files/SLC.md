@@ -85,7 +85,7 @@ Example:
 priority: critical
 intent: "Create the add todo function"
 scope: phase-1
-depends_on: [ARCH.todo_model]
+depends_on: [backend_specs/ARCH.md#todo_model]
 
 content:
   - Implement add_todo(title:str, desc:str)
@@ -99,7 +99,7 @@ content:
 ### 5.1 INDEX
 - Purpose: central router. **Every project using SLC must include exactly one `INDEX` block per root file.**
 - Responsibilities:
-  - `read_order`: explicit list of file.block or block names
+  - `read_order`: explicit list of files, as paths relative to the `spec/` root (see §7)
   - `must_read_latest`: list of services or external docs to fetch at read time
   - `failure_if_skipped: true|false`
 
@@ -110,11 +110,12 @@ Example:
 priority: critical
 intent: "Reading router"
 scope: global
+depends_on: none
 
 read_order:
-  - phase-1.INDEX
-  - phase-1.plan
-  - phase-1.arch
+  - CONTEXT.md
+  - backend_specs/PLAN.md
+  - backend_specs/ARCH.md
 failure_if_skipped: true
 
 content:
@@ -201,12 +202,17 @@ The `INDEX` block's `read_order` **must be followed strictly** by the LLM/CD sys
 
 ```
 read_order:
-  - phase-1.index
-  - if: env.debug == true -> phase-1.debug_plan
-  - phase-1.plan
+  - backend_specs/tasks/task_index.md
+  - if: env.debug == true -> backend_specs/DEBUG_PLAN.md
+  - if: exists frontend_specs/ARCH.md -> frontend_specs/ARCH.md
+  - backend_specs/PLAN.md
 ```
 
 Condition evaluation rules: simple equality, boolean checks, exists checks. No Turing-complete expressions.
+
+Validators check a conditional target whenever its condition can hold: an `exists X` entry is skipped
+while `X` is missing (the supported way to route to a tree generated later) and checked once `X`
+exists; a target behind any other condition must always resolve.
 
 ---
 
@@ -220,9 +226,10 @@ priority: critical
 intent: "Pin data model for todo"
 scope: global
 hash: abcd1234...
+depends_on: none
 
 content:
-  data_model: ARCH.todo_model
+  data_model: backend_specs/ARCH.md#todo_model
   timestamp: 2026-01-20T10:00:00Z
 @end
 ```
@@ -280,6 +287,11 @@ Merge-safety codes (typically surface after merging parallel branches):
 - `STALE_COUNT` — a declared total does not match the entries actually listed
 - `SEQUENTIAL_ID` — sequential ids (`dec1`, `dec2`, …) where content-derived slugs are required
 
+Completeness codes:
+
+- `MISSING_ATTRIBUTE` — a block without one of the attributes §4 requires (`priority`, `intent`, `scope`, `depends_on`)
+- `UNDECLARED_PLACEHOLDER` — a `{TOKEN}` used in the tree but missing from the `## PLACEHOLDERS` list (§14.1)
+
 Diagnostics must include:
 - `file`, `block`, `line`, `code`, `message`, `suggested_fix`
 
@@ -296,7 +308,8 @@ declarative until a runner acts on them.
   scan for `SENSITIVE_DATA_LEAK`; detect `CIRCULAR_DEPENDENCY` and `CONTRACT_MISMATCH`;
   run the merge-safety scans (§10): `MERGE_CONFLICT_MARKER`, `DUPLICATE_BLOCK`,
   `AMBIGUOUS_REFERENCE`, `DUPLICATE_ID`, `INDEX_CONFLICT`, `SPLIT_COEXISTENCE`.
-- **SHOULD**: emit `LOOSE_REFERENCE`, `ORPHAN_TASK_FILE`, `STALE_COUNT`, `SEQUENTIAL_ID`; offer auto-fix on failure.
+- **SHOULD**: emit `LOOSE_REFERENCE`, `ORPHAN_TASK_FILE`, `STALE_COUNT`, `SEQUENTIAL_ID`, `MISSING_ATTRIBUTE`,
+  `UNDECLARED_PLACEHOLDER`; offer auto-fix on failure.
 - **MAY** (defined, **not yet enforced** — v0.2 roadmap): `hash` change detection,
   `version` / `POTENTIAL_CONCURRENT_EDIT`, `COMPUTED` evaluation, `signature` verification,
   `streamable` partial reads, and `failure_if_skipped` abort enforcement.
@@ -327,6 +340,8 @@ SLC supports limited `computed` blocks that are evaluated by the runner. These a
 @block COMPUTED estimated_time
 priority: optional
 intent: "Sum task estimates"
+scope: global
+depends_on: none
 
 expr: "sum(tasks.*.estimate)"
 @end
@@ -390,9 +405,23 @@ SLC spec files are expected to be committed to version control. All spec content
 - API keys, secrets, tokens, credentials
 - Internal hostnames, IPs, or infrastructure URLs
 
-Use `{PLACEHOLDER}` tokens (e.g., `{ADMIN}`, `{API_KEY}`, `{DB_HOST}`) that are resolved at runtime from `.slc_secrets` (gitignored) or environment variables.
+Use `{PLACEHOLDER}` tokens (e.g., `{ADMIN}`, `{API_KEY}`, `{DB_HOST}`) that are resolved at runtime from environment variables (or the project's own git-ignored env file).
 
-Runners SHOULD detect and emit `SENSITIVE_DATA_LEAK` diagnostics for patterns matching emails, key prefixes (e.g., `AKIA`, `sk-`), IP addresses, or other credential formats.
+`SECURITY.md` declares every token once, in a `## PLACEHOLDERS` list, so tools never have to guess which tokens are
+values to configure and which name a person:
+
+```
+## PLACEHOLDERS
+- {DATABASE_URL}: secret — the database connection string
+- {OPENAI_MODEL}: config — the model id
+- {OWNER}: role — the account owner
+```
+
+`secret` = credentials and connection strings · `config` = other values needed to boot · `role` = a person, never configured.
+
+Runners SHOULD detect and emit `SENSITIVE_DATA_LEAK` diagnostics for patterns matching emails, provider key formats
+(`sk-ant-…`, `sk-proj-…`, `sk_live_…`, `ghp_…`, `AKIA…`), private keys, credentials inside URLs, IP addresses,
+or other credential formats.
 
 ---
 
@@ -422,10 +451,11 @@ This allows teams to keep human explanations and SLC anchors in the same doc.
 priority: critical
 intent: "Router for phase-1"
 scope: global
+depends_on: none
 read_order:
-  - phase-1.plan
-  - phase-1.arch
-  - phase-1.tasks
+  - backend_specs/PLAN.md
+  - backend_specs/ARCH.md
+  - backend_specs/tasks/task_index.md
 failure_if_skipped: true
 
 content:
@@ -435,6 +465,8 @@ content:
 @block PLAN plan_v1
 priority: high
 intent: "Phase plan"
+scope: global
+depends_on: none
 
 content:
   - p1: build core todo app
@@ -444,6 +476,8 @@ content:
 @block ARCH todo_model
 priority: critical
 intent: "Data model for todos"
+scope: global
+depends_on: none
 
 content:
   fields:
@@ -456,7 +490,8 @@ content:
 @block TASK add_todo
 priority: critical
 intent: "Implement add_todo"
-depends_on: [ARCH.todo_model]
+scope: phase-1
+depends_on: [backend_specs/ARCH.md#todo_model]
 
 content:
   - create function add_todo

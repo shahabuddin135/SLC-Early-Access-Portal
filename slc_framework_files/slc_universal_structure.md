@@ -78,6 +78,10 @@ spec/
 
 **Split rule**: A file MUST be split into an indexed directory when it exceeds **4KB** OR contains **3+ distinct domains/modules**. Until that threshold, a single file is preferred (less overhead).
 
+**Index `file:` paths are relative to the index's own folder.** An entry in `backend_specs/arch/arch_index.md` that points at its sibling writes `file: "auth.md"` — **not** `file: "arch/auth.md"`, which resolves to `backend_specs/arch/arch/auth.md` and fails validation with `UNRESOLVED_REFERENCE`. The same rule applies to `plan_index.md`, `contract_index.md`, and `task_index.md` (whose entries reach down into `phases/`, e.g. `file: "phases/phase-1/1.1_init.md"`). This is the single most common way a hand-built index breaks.
+
+> Note the distinction: index `file:` values are folder-relative, while `read_order` and `depends_on` references are paths from the **spec root** (`backend_specs/arch/auth.md`). Indexes navigate within their own directory; references address the whole tree.
+
 **Coexistence rule**: A project uses EITHER `ARCH.md` (single) OR `arch/` (split) — never both. Same for PLAN, CONTRACT, and MEMORY.
 
 **Reference rule**: Every `read_order` and `depends_on` value is a path **relative to this `spec/` root**, optionally `#block`-anchored (see `SLC.md` §7 canonical grammar). References are resolved against the real file tree; anything that does not resolve is an `UNRESOLVED_REFERENCE` error.
@@ -106,9 +110,9 @@ It must define:
 2. CONSTRAINTS.md
 3. SECURITY.md
 4. MEMORY.md
-5. backend/ARCH.md (or arch/arch_index.md if split)
-6. frontend/ARCH.md (or arch/arch_index.md if split)
-7. backend/CONTRACT.md (or contract/contract_index.md if split)
+5. backend_specs/ARCH.md (or backend_specs/arch/arch_index.md if split)
+6. frontend_specs/ARCH.md (or frontend_specs/arch/arch_index.md if split)
+7. backend_specs/CONTRACT.md (or backend_specs/contract/contract_index.md if split)
 
 ## EXECUTION RULES
 - No code generation before ARCH files are finalized
@@ -215,8 +219,8 @@ Spec files created through SLC are designed to live in version control (e.g., Gi
 - Generic descriptions: "the admin decided" → "{ADMIN_ROLE} decided"
 
 **Secret storage**:
-- A `.slc_secrets` file (added to `.gitignore`) MAY hold real values for local resolution
-- Runners may resolve `{PLACEHOLDER}` tokens from `.slc_secrets` or environment variables at runtime
+- Real values live in environment variables (or the project's own git-ignored env file, such as `.env` or `.dev.vars`) — never in `spec/`
+- Runners resolve `{PLACEHOLDER}` tokens from the environment at runtime
 
 **SECURITY.md must include**:
 ```md
@@ -225,7 +229,17 @@ Spec files created through SLC are designed to live in version control (e.g., Gi
 - No credentials or tokens in plain text
 - No internal URLs or IPs
 - Use {PLACEHOLDER} format for all sensitive values
+
+## PLACEHOLDERS
+- {DATABASE_URL}: secret — the database connection string
+- {OPENAI_MODEL}: config — the model id
+- {OWNER}: role — the account owner
 ```
+
+The `## PLACEHOLDERS` list declares **every** `{TOKEN}` used anywhere in the tree, once, as `secret`
+(credentials, connection strings), `config` (other values needed to boot) or `role` (a person — never
+configured). It is the project's setup checklist: tools read it instead of guessing from token names, and
+`slc doctor` reports `UNDECLARED_PLACEHOLDER` for a token used but not listed.
 
 **Diagnostics**: Parsers/runners SHOULD emit `SENSITIVE_DATA_LEAK` if known patterns are detected in spec content (e.g., email regex, AWS key format `AKIA...`, IP addresses, common secret key patterns).
 
@@ -283,7 +297,7 @@ SLC uses an **index + sections** pattern for any spec file that grows beyond the
 
 ---
 
-### backend/ARCH — Architecture
+### backend_specs/ARCH — Architecture
 
 **Single-file mode** (`ARCH.md`): Use when ≤3 modules and file is <4KB.
 
@@ -304,23 +318,24 @@ priority: critical
 intent: "Architecture module registry — load section by depends_on match"
 scope: global
 failure_if_skipped: true
+depends_on: none
 
 content:
   total_modules: 5
   
   modules:
     - id: "auth"
-      file: "arch/auth.md"
+      file: "auth.md"
       summary: "User auth, JWT, roles, sessions"
       models: [User, Session, Role]
       
     - id: "payments"
-      file: "arch/payments.md"
+      file: "payments.md"
       summary: "Payment processing, refunds, invoices"
       models: [Payment, Refund, Invoice]
       
     - id: "products"
-      file: "arch/products.md"
+      file: "products.md"
       summary: "Product catalog, categories, inventory"
       models: [Product, Category, Inventory]
 @end
@@ -363,7 +378,7 @@ content:
 
 ---
 
-### backend/PLAN — Execution Phases
+### backend_specs/PLAN — Execution Phases
 
 **Single-file mode** (`PLAN.md`): Use when ≤5 phases and file <4KB.
 
@@ -380,18 +395,19 @@ Defines:
 priority: high
 intent: "Phase registry — all phases with summaries"
 scope: global
+depends_on: none
 
 content:
   total_phases: 5
   
   phases:
     - id: 1
-      file: "plan/phase_1.md"
+      file: "phase_1.md"
       name: "Foundation"
       summary: "Project setup, DB, auth scaffolding"
       
     - id: 2
-      file: "plan/phase_2.md"
+      file: "phase_2.md"
       name: "Core Entities"
       summary: "Products, orders, inventory models"
 @end
@@ -403,7 +419,7 @@ Self-contained phase description with milestones and task references.
 
 ---
 
-### backend/CONTRACT — API Definitions
+### backend_specs/CONTRACT — API Definitions
 
 **Single-file mode** (`CONTRACT.md`): Use when ≤10 endpoints and file <5KB.
 
@@ -424,23 +440,24 @@ priority: critical
 intent: "API contract registry — endpoint index by domain"
 scope: global
 failure_if_skipped: true
+depends_on: none
 
 content:
   total_endpoints: 42
   
   domains:
     - id: "auth"
-      file: "contract/auth_api.md"
+      file: "auth_api.md"
       endpoints: 5
       summary: "Login, logout, register, refresh, me"
       
     - id: "products"
-      file: "contract/products_api.md"
+      file: "products_api.md"
       endpoints: 8
       summary: "CRUD products, search, categories"
       
     - id: "orders"
-      file: "contract/orders_api.md"
+      file: "orders_api.md"
       endpoints: 12
       summary: "Cart, checkout, order history, refunds"
 @end
@@ -476,6 +493,24 @@ content:
 ```
 
 **Frontend derivation rule**: Frontend `contract/` MUST mirror backend `contract/` structure exactly. Same domain names, same file names. Any mismatch → `CONTRACT_MISMATCH` diagnostic.
+
+**Endpoints with no UI**: a webhook a third party calls, a cron target, an internal health check — these are legitimately absent from the frontend contract, and the validator has to be told so structurally. Declare them with a `no_ui:` list in the backend contract file that owns them:
+
+```slc
+content:
+  base_path: "/webhook"
+
+  no_ui:
+    - "GET /webhook/whatsapp"
+    - "POST /webhook/whatsapp"
+
+  endpoints:
+    - POST /webhook/whatsapp:
+        auth: signature
+        response: { ok: boolean }
+```
+
+Listed endpoints are exempt from `CONTRACT_MISMATCH`. `not_consumed:` is accepted as a synonym, and a per-endpoint `no_ui: true` on the same line works too. **Prose does not count**: a sentence in the frontend contract saying "no frontend code calls `POST /webhook/whatsapp`" used to silence the warning simply by containing the endpoint string — asserting the opposite of what it meant. Intent has to be declared where a validator can read it.
 
 ---
 
@@ -526,6 +561,7 @@ tasks/
 priority: critical
 intent: "Global task registry - all tasks visible"
 scope: global
+depends_on: none
 failure_if_skipped: true
 
 content:
@@ -558,6 +594,12 @@ content:
 ```
 
 **Execution Rule**: LLM reads `task_index.md` once, sees all tasks, loads only the individual task file needed.
+
+##### Two rules that are easy to get wrong
+
+1. **The `phases:` roll-up uses `- phase: N`, never `- id: N`.** `- id:` is the task registry's key. Writing the phase list with `- id:` makes phases indistinguishable from tasks to anything walking the file — validators, routers, and humans alike — and earns an `AMBIGUOUS_REGISTRY` warning. (The `plan_index.md` example above *does* use `- id:` for its phases, and that is fine: `plan_index.md` has no task registry to be confused with. Inside `task_index.md` it is not.)
+
+2. **`total_tasks` and `total_estimate` are derived, and nothing derives them for you.** They must equal the `all_tasks:` list — recompute them whenever you add, remove, or move a task, or the validator emits `STALE_COUNT`. The same goes for the per-phase `tasks:` / `estimate:` values. `slc doctor --fix` recomputes all of them — `total_tasks`, `total_estimate` and the per-phase values — and `slc feature` keeps them current when it adds tasks.
 
 ---
 
@@ -607,6 +649,7 @@ acceptance_criteria:
 priority: high
 intent: "Phase 1 overview and progress"
 scope: phase-1
+depends_on: none
 
 content:
   name: "Foundation"

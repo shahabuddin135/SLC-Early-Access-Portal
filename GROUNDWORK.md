@@ -14,6 +14,10 @@ SLC is a calm, guided terminal. It reads your requirements, asks only what it ge
 doesn't know, and writes a complete, validated **spec tree** — using **your** AI. It writes
 **specs, never application code**. Then you point any agent at those specs and build.
 
+Built on [Ink](https://github.com/vadimdemedes/ink) (React for terminals) — the mission map, every
+prompt, and every report (`doctor`, `estimate`, `db`, `audit`) are real components, not string
+concatenation. **Requires Node ≥22.**
+
 ---
 
 ## 1. Run it
@@ -55,20 +59,20 @@ models. Bridge mode uses exactly that — no separate API key.
 SLC writes the full prompt to a file and hands it to your agent:
 
 ```
-┌  Bridge mode · backend
-│
-│  ✓ Prompt written to .slc/run/backend.prompt.md
-│
-│  In your agent (Claude Code / Copilot / chat), say:
-│    "Follow .slc/run/backend.prompt.md and save the JSON to .slc/run/backend.output.json"
-│
-│  or paste the prompt into a chat and save its JSON reply to that path.
-└
-◆  Saved backend.output.json? I'll read it now.  ›  Yes
+╭ Bridge mode · backend
+│ ✓ Prompt written to .slc/run/backend.prompt.md
+│ In your agent (Claude Code / Copilot / chat), say:
+│   "Follow .slc/run/backend.prompt.md, then run slc submit backend"
+│ It writes the files under .slc/stage/backend/ — or, from a chat, one JSON array
+│ to .slc/run/backend.output.json.
+│ ⠸ waiting for your agent · Enter = check now · Esc = pause (everything stays saved)
+╰
 ```
 
-SLC reads the output, writes your spec files, and validates them. Your subscription does the
-thinking; SLC does the structure.
+Your agent writes the files into the stage and runs `slc submit backend` from its own shell; the SLC
+screen notices and moves on by itself. `slc submit` checks the whole tree with doctor first — anything
+to fix comes back to the agent with file and line, and nothing reaches `spec/` until it passes. Your
+subscription does the thinking; SLC does the structure and the checking.
 
 ### API-key mode  ·  *for OpenAI / Anthropic / Ollama / OpenRouter / anything*
 
@@ -219,10 +223,11 @@ tokens and turns them into your setup checklist:
 
 ```
 ┌  Checkpoint — project setup
-│  Your specs reference these placeholders — give them real values:
-│    · {DB_HOST}   · {SECRET}   · {ADMIN_EMAILS}
+│  Your specs are locked. Before building, a few things only you can do:
+│    · {DB_HOST}  (credential or connection)   · {OPENAI_MODEL}  (setting)
 │
-│  Put real values in .slc_secrets (gitignored) or your environment.
+│  Put real values in your environment (or your stack's git-ignored env file).
+│  Never paste them into the spec files themselves.
 │
 │  (－‿－) zZ  take your time — I'll wait right here.
 └
@@ -263,9 +268,41 @@ update status). **SLC decides what to build and in what order; your agent writes
 | `slc estimate` | Token/cost report for an existing `spec/` tree — measured + derived + estimated. See 7.14. |
 | `slc db` | Data model view — entities, fields, inferred relationships. No LLM call. See 7.16. |
 | `slc audit` | Security/architecture review of the generated specs — report only. See 7.17. |
-| `slc doctor` | Validate an existing `spec/` tree. Exit code `1` on errors — CI-friendly. |
+| `slc doctor` | Validate an existing `spec/` tree. Exit code `1` on errors — CI-friendly. `--json` for machines, `--fix` to recompute derived counters (`total_tasks`). |
+| `slc bridge` | Write `AGENTS.md` + `CLAUDE.md` so any agent opening the repo auto-loads `SPEC.md` and its read order. Needs no terminal. |
+| `slc --no-open` | The guided flow, but never launch a browser for the taste demo. |
 | `slc --help` | This help. |
 | `slc --version` | Version. |
+
+### Running SLC from inside an agent
+
+An agent's shell has no terminal, so the agent drives the same run one step at a time:
+
+```bash
+slc next --json                  # the pending step: "by": "human" or "by": "agent"
+slc answer scope backend         # a decision — the agent asks the person, then answers
+slc submit backend               # the agent's work; it prints what to fix until it passes
+slc status                       # where the run is, and who answered what
+```
+
+A `"by": "human"` step is the person's decision: the agent asks them the exact question. Answers
+given without a terminal are recorded as the agent's and listed at handoff. `slc bridge` writes this
+loop into AGENTS.md / CLAUDE.md. `doctor`, `db` and `bridge` work anywhere, and the two commands you
+run repeatedly have their own headless pairs:
+
+```bash
+slc audit --emit                 # writes .slc/run/audit.prompt.md, exits 0
+# …the agent follows that file and saves .slc/run/audit.output.json…
+slc audit --consume              # prints findings; exit 1 if any are blocking
+
+slc feature "<desc>" --emit
+slc feature --consume            # checks the answer against the feature rules + doctor, writes nothing
+slc feature --consume --yes      # writes it (refused if it touches a frozen file or an existing phase)
+```
+
+These use the same paths as an interactive bridge run, so you can start headless and finish
+in a terminal (or the reverse). `slc audit --reconfigure` re-asks which AI to use; otherwise
+audit reuses the saved one silently, because it is meant to be run over and over.
 
 ---
 
@@ -354,12 +391,13 @@ The full round-trip, concretely, with Claude Code:
 1. `slc` → *"How should SLC reach your AI?"* → **subscription** → **Claude Code**.
 2. When a generation step comes, SLC writes a **small prompt file** and shows a **blue line** —
    that line is the thing you paste. In Claude Code (same folder), say:
-   `Follow .slc/run/backend.prompt.md and save the JSON array to .slc/run/backend.output.json`
+   `Follow .slc/run/backend.prompt.md, then run slc submit backend`
    (The SLC rulebook itself is staged once under `.slc/rulebook/` and the prompt references it,
    so prompt files stay a few KB instead of embedding ~40KB of law every time.)
-3. When your agent finishes, come back to the SLC terminal and press Enter on
-   *"Saved backend.output.json?"* — SLC reads it (any encoding — UTF-8/UTF-16/BOM all fine),
-   writes the spec files, validates them.
+3. Your agent writes the files into `.slc/stage/backend/` and runs `slc submit backend`. The SLC
+   screen notices and moves on by itself (or press Enter there to check now). A tree that fails
+   doctor is sent back with file and line; nothing reaches `spec/` until it passes. From a chat,
+   save the JSON reply to the path SLC names and press Enter — any encoding works.
 4. Repeat per phase (scrutiny · backend · frontend · taste demo). Your subscription does the
    thinking; SLC does the structure and the checking.
 
@@ -577,24 +615,70 @@ is worse than a wrong structural one; address findings via `slc feature` or by e
 | Still unrecognized after `-g` install | npm's global bin folder isn't on PATH | `npm config get prefix` → add that folder (Windows) or its `bin/` (macOS/Linux) to PATH, open a new terminal |
 | PowerShell: `slc.ps1 cannot be loaded because running scripts is disabled` | Windows execution policy blocks npm's `.ps1` shim | Run `slc.cmd` instead, or once: `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` |
 | `npx slc` installs something weird | Unscoped `slc` is a **different, unrelated package** on npm | Always the full name: `npx @wewiselabs/slc` |
-| `slc is interactive — run it in a real terminal` | Output is piped, or the shell has no TTY (some CI shells, Git Bash via MinTTY) | Use Windows Terminal / PowerShell / a normal terminal; `doctor --json` and `bridge` still work piped |
+| `… is interactive — it needs a real terminal` | Output is piped, or the shell has no TTY (agent shells, some CI shells, Git Bash via MinTTY) | Use a normal terminal — or drive the same run headless: `slc next` / `slc answer` / `slc submit`, and the `--emit` / `--consume` pairs for `feature` and `audit` |
+| `Unknown command "…"` (exit 2) | A typo — SLC suggests the closest command | Run the suggestion, or `slc --help` |
 | Banner/art looks garbled | Legacy console without unicode | `SLC_ASCII=1 slc` (plain-ASCII art) · `SLC_ANIM=0` disables the intro animation |
+| Install fails / prompts hang oddly on an old Node | SLC's terminal UI runs on Ink, which needs **Node ≥22** | `node --version`; upgrade if older (Node 18 is past its own end-of-life anyway) |
 
 ### During a run
 
 | You see | Do this |
 |---|---|
-| `Could not parse …output.json` | SLC shows what the file actually starts with. Empty → the agent saved to the wrong path. Prose → tell the agent "save the raw JSON only, no commentary". (UTF-16/BOM encodings are decoded automatically.) |
-| `Expected a JSON array of files but found none` | Use a more capable model, or in bridge mode make sure the agent wrote real JSON to the output file. |
-| `The output looks truncated` | The model hit its output limit — use a larger-output model, or bridge mode with your agent. |
-| `slc doctor: N error(s)` | In API mode, accept the auto-fix. In bridge mode, fix in your agent and run `slc doctor`. |
+| `Could not parse …output.json` | The message carries the real parser error and the tail of the file. SLC shows what the file actually starts with too. (UTF-16/BOM encodings are decoded automatically.) |
+| `The … output is empty` | The agent saved nothing, or saved to a different path than SLC asked for. |
+| `No JSON array/object was found in the … output` | The agent replied with prose. Tell it: save the JSON only, no commentary. **Not** a model-capability problem — code fences *inside* the JSON are fine and always were as of v0.1.7. |
+| `The model hit its … output limit` / `looks truncated` | The answer stopped mid-way, so SLC did not use it. API mode already allows 64,000 output tokens; for a very large tree use bridge mode (your own agent writes the files). |
+| `… not accepted — fix these, then run slc submit … again` | The staged tree fails doctor. Fix the staged files (file:line is in the list) and submit again — or keep it with `--override "<reason>"`, which is recorded. |
+| `slc doctor: FAIL — N error(s)` | In API mode, accept the auto-fix. In bridge mode, fix in your agent and submit again. A locked tree can't be locked with errors unless you record a reason. |
 | Key check failed | Check the base URL + key; you can still save and continue. |
 | OpenAI `400: Unsupported parameter` (gpt-5 / o-series) | Handled automatically — SLC adapts `max_tokens`→`max_completion_tokens` and drops pinned temperature, then retries. Update SLC if you still see it. |
 | Generation dies at exactly 2 minutes | Old versions had a 120s network cap; generations now get 5 minutes. Update SLC. |
 | Scrutiny flagged something you disagree with | Pick **"Continue with my original text"** — the flag is recorded as an assumption, never enforced. |
-| The taste demo didn't open in a browser | Open `.slc/preview/demo.html` yourself — the path is always printed. A missing/blocked opener never stops the run. |
+| The taste demo didn't open in a browser | Open `.slc/preview/demo.html` yourself — the path is always printed. A missing/blocked opener never stops the run. Run `slc --no-open` to skip the launch entirely. |
+| `total_tasks says N but M task(s) are listed` (`STALE_COUNT`) | `slc doctor --fix` recomputes it. The task list is the truth; the count is derived from it. |
+| `Backend endpoint "X" is not consumed by any frontend CONTRACT` | If that is deliberate (a webhook, a cron target), list it under a `no_ui:` key in the **backend** CONTRACT. Prose saying "nothing calls this" does not count — see `slc_universal_structure.md`. |
+| `The \`phases:\` roll-up uses \`- id:\`` (`AMBIGUOUS_REGISTRY`) | Inside `task_index.md`, write phase entries as `- phase: N`. `- id:` is the task registry's key. |
+| Files under `.slc/` are enormous | Expected, and not a spec-size violation. See "Why `.slc/` files are big" below. |
 | It generated the wrong thing | At the review gate, answer **No** and describe the change — backend regenerates. |
 | Want a totally clean slate | Delete `spec/` and `.slc/`, run `slc` again. |
+
+---
+
+## 9. Why `.slc/` files are big (and why that is fine)
+
+Two folders, two different rules. Mixing them up is the most common false alarm.
+
+| | `spec/` | `.slc/` |
+|---|---|---|
+| What it is | **The product.** Your specs. | **The machinery.** Prompts, state, reports. |
+| Who reads it | Your coding agent, **once per task, forever** | One model, **once**, then it's replaced |
+| Size rule | The 4KB / 3-domain split rule (`slc_universal_structure.md`) | **None** |
+| Commit it? | Yes | No — gitignored |
+
+A `.slc/run/*.prompt.md` is large because it carries your whole requirement inline. A 42KB
+brief makes a ~50KB prompt file. That is the prompt doing its job, not a rule being broken.
+
+**But length there is a cost signal.** Everything in that file rides in the request, every
+time that phase runs. If it feels heavy, the lever is a tighter `requirement.md` — not
+splitting the prompt file, which would do nothing.
+
+The 4KB rule exists for one reason: an agent loads a spec section **on every task**, so the
+same bytes get paid for hundreds of times. Nothing in `.slc/` is ever loaded twice.
+
+---
+
+## 10. Using SLC without the CLI (legacy mode)
+
+The CLI is a convenience, not a dependency. The format stands on its own, and always has:
+
+1. Put `SLC.md` and `slc_universal_structure.md` in your project root.
+2. Write `requirement.md`.
+3. Hand all three to any capable LLM with the prompts in `SLC_GETTING_STARTED.md`.
+
+That workflow is unchanged and fully supported. The CLI adds the scrutiny gate, the mission
+harness, the taste protocol, and `doctor` — none of which the format requires. If you work
+this way, `npx @wewiselabs/slc doctor` is still worth running on the result; it needs no
+config, no API key, and no terminal.
 
 ---
 

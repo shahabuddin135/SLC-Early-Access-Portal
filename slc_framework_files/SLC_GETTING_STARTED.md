@@ -119,7 +119,7 @@ SLC spec files are committed to version control (GitHub). Before you start, unde
 - Role placeholders: `{ADMIN}`, `{DEV_LEAD}`, `{USER}`
 - Environment references: `{API_KEY}`, `{DB_HOST}`, `{SECRET}`
 
-**Create a `.slc_secrets` file** (add to `.gitignore`) for real values that the LLM resolves locally. This file never gets pushed.
+**Keep real values in environment variables** (or your stack's own git-ignored env file, such as `.env` or `.dev.vars`) — never in `spec/`. Declare each token once in `SECURITY.md`'s `## PLACEHOLDERS` list as `secret`, `config` or `role`; that list is your setup checklist.
 
 If a spec contains sensitive data, the LLM will emit a `SENSITIVE_DATA_LEAK` diagnostic. Treat it as a blocker.
 
@@ -199,8 +199,8 @@ Generate:
 - SPEC.md (entry point / global router — include must_read_latest for all services)
 - CONTEXT.md (intent, user journeys, non-goals)
 - CONSTRAINTS.md (tech stack, hard rules)
-- SECURITY.md (security laws + REDACTION RULES section)
-- MEMORY.md (decisions D1, D2... with dates and rationale — use {ROLE} placeholders, no real names)
+- SECURITY.md (security laws + REDACTION RULES section + a PLACEHOLDERS list declaring every {TOKEN} as secret, config or role)
+- MEMORY.md (decisions with content-derived slug ids like [dec-auth-jwt-over-sessions] — never D1, D2 — with dates and rationale; use {ROLE} placeholders, no real names)
 - backend_specs/ARCH.md OR backend_specs/arch/ with arch_index.md + per-module files
 - backend_specs/CONTRACT.md OR backend_specs/contract/ with contract_index.md + per-domain files
 - backend_specs/PLAN.md OR backend_specs/plan/ with plan_index.md + per-phase files
@@ -244,7 +244,7 @@ Generate ONLY the backend spec files:
 - SPEC.md (global router — include must_read_latest block for all backend services)
 - CONTEXT.md
 - CONSTRAINTS.md
-- SECURITY.md (include REDACTION RULES section)
+- SECURITY.md (include REDACTION RULES and a PLACEHOLDERS list: every {TOKEN} as secret, config or role)
 - MEMORY.md (use {ROLE} placeholders only — no real names)
 - backend_specs/ARCH.md OR backend_specs/arch/ (split if >4KB or 3+ modules)
   - If split: generate arch_index.md + one file per module
@@ -262,7 +262,9 @@ Apply these rules:
 - No sensitive data. Use {PLACEHOLDER} tokens.
 - Every TASK must have depends_on pointing to the relevant arch/ or contract/ section.
 - Every TASK must have acceptance_criteria.
-- MEMORY.md decisions use format: D1, D2... with date and rationale.
+- MEMORY.md decisions use content-derived slug ids — [dec-<slug>], e.g. [dec-auth-jwt-over-sessions] — with date and rationale. Never sequential ids (D1, D2, dec1): parallel branches allocate the same number and collide.
+- Every block carries priority, intent, scope and depends_on (depends_on: none is valid).
+- References are explicit paths relative to spec/, with .md, optionally #block — never "ARCH.model" or "phase-1".
 
 [PASTE requirement.md content here]
 [PASTE SLC.md content here]
@@ -486,7 +488,7 @@ The correct approach is: [explain the fix]
 │  ├── (optional) MCP doc server / web search for live docs       │
 │  ├── Consistent LLM model chosen (don't switch)                 │
 │  ├── SLC.md + slc_universal_structure.md in root                │
-│  └── .slc_secrets in .gitignore (for sensitive values)          │
+│  └── real values in env vars, never in spec/                    │
 │                                                                 │
 │  PHASE 1: SPEC GENERATION                                       │
 │  ├── Write a detailed requirement (any filename/format)         │
@@ -527,7 +529,7 @@ The correct approach is: [explain the fix]
 | Batching multiple tasks | LLM loses track of acceptance criteria | One task per conversation |
 | Putting status in individual task files | Duplicate state, sync bugs | Only `task_index.md` tracks status |
 | Loading all arch/contract sections for every task | Wasted context window, ~90% token waste | Use `depends_on` — LLM loads only referenced sections |
-| Real names or credentials in spec files | Sensitive data pushed to GitHub | Use `{PLACEHOLDER}` + `.slc_secrets` (gitignored) |
+| Real names or credentials in spec files | Sensitive data pushed to GitHub | Use `{PLACEHOLDER}` tokens, declared in `## PLACEHOLDERS`; real values only in environment variables |
 | Manually editing split section files without updating the index | Stale index, LLM navigates to wrong section | Always update `*_index.md` when section changes |
 
 ---
